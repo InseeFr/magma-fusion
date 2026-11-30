@@ -128,7 +128,7 @@
 
 <http://rdf.insee.fr/graphes/codes> {
     <http://bauhaus/accrualPeriodicity>
-        a <http://id.insee.fr/codes/concept/Frequence> ;
+        a <http://bauhaus/codes/concept/Frequence> ;
         skos:notation "idAccrualPeriodicity" ;
         skos:prefLabel "Fréquence du dataset test"@fr ;
         skos:prefLabel "Test dataset frequency"@en .
