@@ -9,10 +9,14 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.TestPropertySource;
 
 @SpringBootTest
 @AutoConfigureMockMvc
 @AutoConfigureRestTestClient
+@TestPropertySource(properties = {
+        "fr.insee.rmes.magmafusion.gestion.baseURI=http://id.insee.fr/"
+})
 @Tag("integration")
 class TestOperationsQueries extends TestsIntegration {
 
