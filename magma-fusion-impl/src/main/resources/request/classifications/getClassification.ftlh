@@ -33,7 +33,6 @@ WHERE {
 	OPTIONAL {?classification dc:description ?descriptionLg1. FILTER(LANG(?descriptionLg1) = ?lg1) }
 	OPTIONAL {?classification dc:description ?descriptionLg2. FILTER(LANG(?descriptionLg2) = ?lg2) }
 
-	OPTIONAL {?classification dcterms:issued ?issued. }
 	OPTIONAL {?classification pav:lastRefreshedOn ?lastRefreshedOn. }
 }
 GROUP BY ?classification ?id ?prefLabelLg1 ?prefLabelLg2 ?descriptionLg1 ?descriptionLg2
