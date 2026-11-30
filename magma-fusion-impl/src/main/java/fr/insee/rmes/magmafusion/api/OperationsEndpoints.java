@@ -116,11 +116,8 @@ public class OperationsEndpoints implements OperationsApi {
             return ResponseEntity.notFound().build();
         }
 
-        String LG1_CL = "http://id.insee.fr/codes/langue/fr";
-        String LG2_CL = "http://id.insee.fr/codes/langue/en";
-
         List<RubriqueDTO> rubriqueList = requestProcessor.queryToFindRubriques()
-                .with(new OperationRubriquesRequestParametizer(rapportQualiteDTO.id(), LG1_CL, LG2_CL))
+                .with(new OperationRubriquesRequestParametizer(rapportQualiteDTO.id()))
                 .executeQuery()
                 .listResult(RubriqueDTO.class)
                 .result();
