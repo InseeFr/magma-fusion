@@ -66,6 +66,7 @@ public class MagmaConfig {
         configuration.setSharedVariable("OPERATIONS_SERIES_GRAPH", baseGraph + seriesOperationsGraph);
         configuration.setSharedVariable("LG1", lg1);
         configuration.setSharedVariable("LG2", lg2);
+        configuration.setSharedVariable("BASE_URI", baseUri);
         configuration.setSharedVariable("LG1_CL", baseUri + "codes/langue/" + lg1);
         configuration.setSharedVariable("LG2_CL", baseUri + "codes/langue/" + lg2);
 
