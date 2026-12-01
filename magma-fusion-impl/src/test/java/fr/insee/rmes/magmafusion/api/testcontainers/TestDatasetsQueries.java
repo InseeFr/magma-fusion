@@ -15,7 +15,7 @@ import org.springframework.test.context.TestPropertySource;
 @AutoConfigureMockMvc
 @AutoConfigureRestTestClient
 @TestPropertySource(properties = {
-        "fr.insee.rmes.magmafusion.gestion.baseURI=http://bauhaus/"
+        "fr.insee.rmes.magmafusion.baseURI=http://bauhaus/"
 })
 @Tag("integration")
 class TestDatasetsQueries extends TestsIntegration {
