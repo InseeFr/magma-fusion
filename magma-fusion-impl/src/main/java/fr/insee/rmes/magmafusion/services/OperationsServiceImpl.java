@@ -178,7 +178,6 @@ public class OperationsServiceImpl implements OperationsService {
         Serie serieById = new Serie();
         try {
             serieById.setOperations(null);
-            serieById.setAltLabel(null);
             serieById.setDateCreation(null);
             serieById.setResume(null);
             serieById.setNoteHistorique(null);
@@ -195,7 +194,23 @@ public class OperationsServiceImpl implements OperationsService {
             serieById.setLabel(buildLocalisedLabels(
                     dto.seriesLabelLg1(),
                     dto.seriesLabelLg2(),
-                    lg1,lg2));
+                    lg1,lg2
+            ));
+            serieById.setAltLabel(buildLocalisedLabels(
+                    dto.seriesAltLabelLg1(),
+                    dto.seriesAltLabelLg2(),
+                    lg1,lg2
+            ));
+            if (StringUtils.hasText(dto.type())) {
+                IdUriLabel type = new IdUriLabel();
+                type.setId(dto.typeID());
+                type.setUri(URI.create(dto.type()));
+                type.setLabel(buildLocalisedLabels(
+                        dto.typeLabelLg1(),
+                        dto.typeLabelLg2(),
+                        lg1,lg2));
+                serieById.setType(type);
+            }
             return serieById;
         } catch (Exception e){
             log.error("Unexpected error while converting series DTO id: {} for list", dto.seriesId(), e);
