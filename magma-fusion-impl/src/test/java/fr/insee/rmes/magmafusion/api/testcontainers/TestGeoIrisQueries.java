@@ -19,7 +19,7 @@ import java.net.URI;
 @AutoConfigureMockMvc
 @AutoConfigureRestTestClient
 @TestPropertySource(properties = {
-        "fr.insee.rmes.magmafusion.baseURI=http://id.insee.fr/"
+        "fr.insee.rmes.magmafusion.baseURI=http://id.insee.fr"
 })
 @Tag("integration")
 class TestGeoIrisQueries extends TestsIntegration {

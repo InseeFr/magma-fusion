@@ -157,7 +157,7 @@ OPTIONAL {
 
     OPTIONAL {
         ?dataset dcterms:accrualPeriodicity ?uriAccrualPeriodicity .
-        BIND(IRI(CONCAT(STR(?baseUri), 'codes/concept/Frequence')) AS ?typeFrequence)
+        BIND(IRI(CONCAT(STR(?baseUri), '/codes/concept/Frequence')) AS ?typeFrequence)
         ?uriAccrualPeriodicity rdf:type ?typeFrequence .
         OPTIONAL {?uriAccrualPeriodicity skos:notation ?idAccrualPeriodicity }
         OPTIONAL {?uriAccrualPeriodicity skos:prefLabel ?labelAccrualPeriodicityLg1  . FILTER(LANG(?labelAccrualPeriodicityLg1)='${LG1}')}

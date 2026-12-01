@@ -5,7 +5,7 @@ WHERE {
 	BIND('${BASE_URI}' AS ?baseUri)
 
 	?classification a skos:ConceptScheme ; xkos:levels/rdf:rest*/rdf:first ?level .
-	BIND(REPLACE(STR(?classification), CONCAT('^', STR(?baseUri), 'codes/([^/]+).*$'),'$1' ) AS ?id)
+	BIND(REPLACE(STR(?classification), CONCAT('^', STR(?baseUri), '/codes/([^/]+).*$'),'$1' ) AS ?id)
 
 	?classification dcterms:issued ?issued
 	{
@@ -13,7 +13,7 @@ WHERE {
 		WHERE {
 		    BIND('${BASE_URI}' AS ?baseUri)
 			?classification a skos:ConceptScheme ; xkos:levels/rdf:rest*/rdf:first ?level .
-			BIND(REPLACE(STR(?classification), CONCAT('^', STR(?baseUri),'codes/([^/]+).*$'),'$1' ) AS ?id)
+			BIND(REPLACE(STR(?classification), CONCAT('^', STR(?baseUri),'/codes/([^/]+).*$'),'$1' ) AS ?id)
 			?classification dcterms:issued ?issued
 		}
 		GROUP BY ?id

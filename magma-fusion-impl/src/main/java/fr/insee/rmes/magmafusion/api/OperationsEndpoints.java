@@ -28,13 +28,13 @@ public class OperationsEndpoints implements OperationsApi {
     private final String linksBaseUri;
 
     public OperationsEndpoints(RequestProcessor requestProcessor, OperationsService seriesOperationsService,
-                               @Value("${fr.insee.rmes.magmafusion.baseURI:http://id.insee.fr/}") String baseUri,
+                               @Value("${fr.insee.rmes.magmafusion.baseURI:http://id.insee.fr}") String baseUri,
                                @Value("${fr.insee.rmes.magmafusion.documents.baseURI}") String documentsPath,
                                @Value("${fr.insee.rmes.magmafusion.links.baseURI}") String linksPath) {
         this.requestProcessor = requestProcessor;
         this.seriesOperationsService = seriesOperationsService;
-        this.documentsBaseUri = baseUri + documentsPath + "/";
-        this.linksBaseUri = baseUri + linksPath + "/";
+        this.documentsBaseUri = baseUri + "/" + documentsPath + "/";
+        this.linksBaseUri = baseUri + "/" + linksPath + "/";
     }
 
     @Override
