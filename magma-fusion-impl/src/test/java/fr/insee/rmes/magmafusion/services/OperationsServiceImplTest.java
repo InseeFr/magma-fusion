@@ -1141,7 +1141,7 @@ public class OperationsServiceImplTest {
         return new SeriesDTO(
                 "s1001", "http://id.insee.fr/operations/serie/s1001",
                 "Label FR", "Label EN", "AltLabel FR", "AltLabel EN", null, null, null, null,
-                null, "type", null, null,
+                null, null, null, null,
                 null, null, null, null,
                 null, null, null, null, null, null, null, null,
                 null, null, null, null, null, null, null,null
