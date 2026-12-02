@@ -6955,6 +6955,19 @@ components:
               langue: 'fr'
             - contenu: 'Innovation survey'
               langue: 'en'
+          altLabel:
+            - contenu: 'CIS'
+              langue: 'fr'
+            - contenu: 'CIS'
+              langue: 'en'
+          type:
+            id: 'S'
+            uri: 'http://bauhaus/codes/categorieSource/S'
+            label:
+              - contenu: 'Enquête'
+                langue: 'fr'
+              - contenu: 'Survey'
+                langue: 'en'
         - seriesId: 's1002'
           uri: 'http://bauhaus/operations/serie/s1002'
           label:
@@ -6962,6 +6975,19 @@ components:
               langue: 'fr'
             - contenu: 'Survey among people who use care services'
               langue: 'en'
+          altLabel:
+            - contenu: 'Enquête Sans Domicile'
+              langue: 'fr'
+            - contenu: 'Homeless Survey'
+              langue: 'en'
+          type:
+            id: 'S'
+            uri: 'http://bauhaus/codes/categorieSource/S'
+            label:
+              - contenu: 'Enquête'
+                langue: 'fr'
+              - contenu: 'Survey'
+                langue: 'en'
 
     Operation:
       value:
