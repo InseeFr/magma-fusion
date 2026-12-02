@@ -170,25 +170,13 @@ public class OperationsServiceImpl implements OperationsService {
     }
 
     @Override
-    public List<Serie> convertSeriesDTOsToSeries(List<SeriesDTO> dtos) {
+    public List<SerieForList> convertSeriesDTOsToSeries(List<SeriesDTO> dtos) {
         return dtos.stream().map(this::convertSeriesDTOToSeriesItem).toList();
     }
 
-    private Serie convertSeriesDTOToSeriesItem(SeriesDTO dto) {
-        Serie serieById = new Serie();
+    private SerieForList convertSeriesDTOToSeriesItem(SeriesDTO dto) {
+        SerieForList serieById = new SerieForList();
         try {
-            serieById.setOperations(null);
-            serieById.setDateCreation(null);
-            serieById.setResume(null);
-            serieById.setNoteHistorique(null);
-            serieById.setSeriesPrecedentes(null);
-            serieById.setSeriesSuivantes(null);
-            serieById.setSeriesLiees(null);
-            serieById.setIndicateurs(null);
-            serieById.setProprietaires(null);
-            serieById.setOrganismesResponsables(null);
-            serieById.setPartenaires(null);
-            serieById.setServicesCollecteurs(null);
             serieById.setSeriesId(dto.seriesId());
             serieById.setUri(dto.series());
             serieById.setLabel(buildLocalisedLabels(

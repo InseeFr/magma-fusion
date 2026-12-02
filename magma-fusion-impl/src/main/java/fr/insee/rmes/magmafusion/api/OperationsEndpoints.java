@@ -1,11 +1,7 @@
 package fr.insee.rmes.magmafusion.api;
 
 import fr.insee.rmes.magmafusion.api.requestprocessor.RequestProcessor;
-import fr.insee.rmes.magmafusion.model.Document;
-import fr.insee.rmes.magmafusion.model.Indicateur;
-import fr.insee.rmes.magmafusion.model.Operation;
-import fr.insee.rmes.magmafusion.model.RapportQualite;
-import fr.insee.rmes.magmafusion.model.Serie;
+import fr.insee.rmes.magmafusion.model.*;
 import fr.insee.rmes.magmafusion.queries.parameters.IndicateurRequestParametizer;
 import fr.insee.rmes.magmafusion.queries.parameters.OperationRequestParametizer;
 import fr.insee.rmes.magmafusion.queries.parameters.OperationRubriquesRequestParametizer;
@@ -49,9 +45,8 @@ public class OperationsEndpoints implements OperationsApi {
     }
 
     @Override
-    public ResponseEntity<List<Serie>> getAllSeries(String dateMiseAJour, String type) {
+    public ResponseEntity<List<SerieForList>> getAllSeries(String dateMiseAJour, String type) {
         String date = dateMiseAJour != null ? dateMiseAJour : "none";
-//        String type = StringUtils.isEmpty(type) ? "" : type;
         List<SeriesDTO> dtos = requestProcessor.queryToFindAllSeries()
                 .with(new SeriesOperationsRequestParametizer(null, null, date, type))
                 .executeQuery()
@@ -60,7 +55,7 @@ public class OperationsEndpoints implements OperationsApi {
         if (dtos == null) {
             return ResponseEntity.notFound().build();
         }
-        List<Serie> series = seriesOperationsService.convertSeriesDTOsToSeries(dtos);
+        List<SerieForList> series = seriesOperationsService.convertSeriesDTOsToSeries(dtos);
         return ResponseEntity.ok(series);
     }
 

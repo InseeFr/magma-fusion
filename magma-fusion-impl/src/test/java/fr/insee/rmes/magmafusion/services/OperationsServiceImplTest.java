@@ -760,26 +760,6 @@ public class OperationsServiceImplTest {
         );
     }
 
-    @Test
-    void should_only_populate_seriesId_uri_label_type_and_altlabel_not_detail_fields() {
-        var result = service.convertSeriesDTOsToSeries(List.of(fullSeriesDTO()));
-        var serie = result.getFirst();
-
-        assertAll(
-                () -> assertNotNull(serie.getSeriesId()),
-                () -> assertNotNull(serie.getUri()),
-                () -> assertNotNull(serie.getLabel()),
-                () -> assertNull(serie.getDateCreation()),
-                () -> assertNull(serie.getDateMiseAJour()),
-                () -> assertNull(serie.getStatutValidation()),
-                () -> assertNotNull(serie.getType()),
-                () -> assertNull(serie.getFrequenceCollecte()),
-                () -> assertNull(serie.getFamille()),
-                () -> assertNotNull(serie.getAltLabel()),
-                () -> assertNull(serie.getResume()),
-                () -> assertNull(serie.getNoteHistorique())
-        );
-    }
 
     // =========================================================
     //   convertOperationDTOToOperationById

@@ -2124,13 +2124,13 @@ paths:
       parameters:
         - name: dateMiseAJour
           in: query
-          description: 'Date of last update. Example: 2023-01-31'
+          description: 'Date of last update. Example : 2023-01-31'
           required: false
           schema:
             type: string
         - name: type
           in: query
-          description: 'Type. Example: M'
+          description: 'Type. Example : M'
           required: false
           schema:
             type: string
@@ -2290,7 +2290,7 @@ paths:
       parameters:
         - name: dateMiseAJour
           in: query
-          description: 'Date of last update. Example: 2023-01-31'
+          description: 'Date of last update. Example : 2023-01-31'
           required: false
           schema:
             type: string
@@ -8985,7 +8985,25 @@ components:
         wrapped: true
         name: Definition
       items:
-        $ref: '#/components/schemas/Serie'
+        $ref: '#/components/schemas/SerieForList'
+
+    SerieForList:
+      type: object
+      properties:
+        seriesId:
+          type: string
+        uri:
+          type: string
+        label:
+          type: array
+          items:
+            $ref: './langue-contenu.schema.json'
+        altLabel:
+          type: array
+          items:
+            $ref: './langue-contenu.schema.json'
+        type:
+          $ref: 'id-uri-label.schema.json'
 
     Serie:
       type: object
