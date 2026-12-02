@@ -12,6 +12,7 @@ import fr.insee.rmes.magmafusion.queries.parameters.OperationRubriquesRequestPar
 import fr.insee.rmes.magmafusion.queries.parameters.SeriesOperationsRequestParametizer;
 import fr.insee.rmes.magmafusion.services.OperationsService;
 import fr.insee.rmes.magmafusion.utils.*;
+import io.micrometer.common.util.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -48,10 +49,11 @@ public class OperationsEndpoints implements OperationsApi {
     }
 
     @Override
-    public ResponseEntity<List<Serie>> getAllSeries(String dateMiseAJour) {
+    public ResponseEntity<List<Serie>> getAllSeries(String dateMiseAJour, String type) {
         String date = dateMiseAJour != null ? dateMiseAJour : "none";
+//        String type = StringUtils.isEmpty(type) ? "" : type;
         List<SeriesDTO> dtos = requestProcessor.queryToFindAllSeries()
-                .with(new SeriesOperationsRequestParametizer(null, null, date))
+                .with(new SeriesOperationsRequestParametizer(null, null, date, type))
                 .executeQuery()
                 .listResult(SeriesDTO.class)
                 .result();

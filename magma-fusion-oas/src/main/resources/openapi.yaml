@@ -2128,6 +2128,12 @@ paths:
           required: false
           schema:
             type: string
+        - name: type
+          in: query
+          description: 'Type. Example: M'
+          required: false
+          schema:
+            type: string
       responses:
         '200':
           $ref: '#/components/responses/SeriesListe200'

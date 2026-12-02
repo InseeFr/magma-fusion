@@ -22,6 +22,11 @@ WHERE {
 		OPTIONAL {?type skos:prefLabel ?typeLabelLg2 . FILTER (LANG(?typeLabelLg2) = ?lg2)}
 	}
 
+	#Filtre sur typeId
+	<#if type != "">
+      FILTER (?typeID= '${type}')
+    </#if>
+
 	#Filtre sur la date de la série ou de tout objet lié :
 	#Pour gagner en performance, ne calculer la date que si nécessaire
 	<#if date != "none">
