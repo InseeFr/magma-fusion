@@ -700,13 +700,13 @@ public class OperationsServiceImplTest {
     }
 
     @Test
-    void should_map_seriesId_and_uri_for_each_dto() {
+    void should_map_seriesId_uri_label_type_altlabel_for_each_dto() {
         var dtos = List.of(
                 minimalSeriesDTO(),
                 new SeriesDTO(
                         "s1002", "http://id.insee.fr/operations/serie/s1002",
-                        "Enquête 2 FR", "Survey 2 EN", null, null, null, null, null, null,
-                        null, null, null, null, null, null, null, null,
+                        "Enquête 2 FR", "Survey 2 EN", "AltLabel FR", "AltLabel EN", null, null, null, null,
+                        null, "http://bauhaus/codes/categorieSource/S", "type ID s1002", "type FR", "type EN", null, null, null,
                         null, null, null, null, null, null, null, null,
                         null, null, null, null, null, null, null, null)
         );
@@ -718,7 +718,22 @@ public class OperationsServiceImplTest {
                 () -> assertEquals("s1001", result.getFirst().getSeriesId()),
                 () -> assertEquals("http://id.insee.fr/operations/serie/s1001", result.getFirst().getUri()),
                 () -> assertEquals("s1002", result.get(1).getSeriesId()),
-                () -> assertEquals("http://id.insee.fr/operations/serie/s1002", result.get(1).getUri())
+                () -> assertEquals("http://id.insee.fr/operations/serie/s1002", result.get(1).getUri()),
+                () -> assertEquals("Enquête 2 FR", result.get(1).getLabel().getFirst().getContenu()),
+                () -> assertEquals("fr", result.get(1).getLabel().getFirst().getLangue()),
+                () -> assertEquals("Survey 2 EN", result.get(1).getLabel().get(1).getContenu()),
+                () -> assertEquals("en", result.get(1).getLabel().get(1).getLangue()),
+                () -> assertEquals("type ID s1002", result.get(1).getType().getId()),
+                () -> assertEquals(URI.create("http://bauhaus/codes/categorieSource/S"), result.get(1).getType().getUri()),
+                () -> assertEquals("type FR", result.get(1).getType().getLabel().getFirst().getContenu()),
+                () -> assertEquals("fr", result.get(1).getType().getLabel().getFirst().getLangue()),
+                () -> assertEquals("type EN", result.get(1).getType().getLabel().get(1).getContenu()),
+                () -> assertEquals("en", result.get(1).getType().getLabel().get(1).getLangue()),
+                () -> assertEquals("AltLabel FR", result.get(1).getAltLabel().getFirst().getContenu()),
+                () -> assertEquals("fr", result.get(1).getAltLabel().getFirst().getLangue()),
+                () -> assertEquals("AltLabel EN", result.get(1).getAltLabel().get(1).getContenu()),
+                () -> assertEquals("en", result.get(1).getAltLabel().get(1).getLangue()),
+                () -> assertEquals("en", result.get(1).getAltLabel().get(1).getLangue())
         );
     }
 
@@ -728,29 +743,39 @@ public class OperationsServiceImplTest {
 
         var result = service.convertSeriesDTOsToSeries(dtos);
         var label = result.getFirst().getLabel();
+        var altLabel = result.getFirst().getAltLabel();
 
         assertAll(
                 () -> assertEquals(2, label.size()),
                 () -> assertEquals("fr", label.getFirst().getLangue()),
                 () -> assertEquals("Label FR", label.getFirst().getContenu()),
                 () -> assertEquals("en", label.get(1).getLangue()),
-                () -> assertEquals("Label EN", label.get(1).getContenu())
+                () -> assertEquals("Label EN", label.get(1).getContenu()),
+
+                () -> assertEquals(2, altLabel.size()),
+                () -> assertEquals("fr", altLabel.getFirst().getLangue()),
+                () -> assertEquals("AltLabel FR", altLabel.getFirst().getContenu()),
+                () -> assertEquals("en", altLabel.get(1).getLangue()),
+                () -> assertEquals("AltLabel EN", altLabel.get(1).getContenu())
         );
     }
 
     @Test
-    void should_only_populate_seriesId_uri_and_label_not_detail_fields() {
+    void should_only_populate_seriesId_uri_label_type_and_altlabel_not_detail_fields() {
         var result = service.convertSeriesDTOsToSeries(List.of(fullSeriesDTO()));
         var serie = result.getFirst();
 
         assertAll(
+                () -> assertNotNull(serie.getSeriesId()),
+                () -> assertNotNull(serie.getUri()),
+                () -> assertNotNull(serie.getLabel()),
                 () -> assertNull(serie.getDateCreation()),
                 () -> assertNull(serie.getDateMiseAJour()),
                 () -> assertNull(serie.getStatutValidation()),
-                () -> assertNull(serie.getType()),
+                () -> assertNotNull(serie.getType()),
                 () -> assertNull(serie.getFrequenceCollecte()),
                 () -> assertNull(serie.getFamille()),
-                () -> assertNull(serie.getAltLabel()),
+                () -> assertNotNull(serie.getAltLabel()),
                 () -> assertNull(serie.getResume()),
                 () -> assertNull(serie.getNoteHistorique())
         );
@@ -1115,8 +1140,8 @@ public class OperationsServiceImplTest {
     private SeriesDTO minimalSeriesDTO() {
         return new SeriesDTO(
                 "s1001", "http://id.insee.fr/operations/serie/s1001",
-                "Label FR", "Label EN", null, null, null, null, null, null,
-                null, null, null, null,
+                "Label FR", "Label EN", "AltLabel FR", "AltLabel EN", null, null, null, null,
+                null, "type", null, null,
                 null, null, null, null,
                 null, null, null, null, null, null, null, null,
                 null, null, null, null, null, null, null,null
