@@ -1,4 +1,7 @@
-SELECT ?series ?seriesId ?seriesLabelLg1 ?seriesLabelLg2 ?seriesAltLabelLg1 ?seriesAltLabelLg2 ?type ?typeID ?typeLabelLg1 ?typeLabelLg2
+SELECT ?series ?seriesId ?seriesLabelLg1 ?seriesLabelLg2 ?seriesAltLabelLg1 ?seriesAltLabelLg2
+    ?type ?typeID ?typeLabelLg1 ?typeLabelLg2
+    (GROUP_CONCAT(DISTINCT STR(?theme); separator=",") AS ?themes)
+
 WHERE {
 	BIND('${LG1}' AS ?lg1)
 	BIND('${LG2}' AS ?lg2)
@@ -22,6 +25,11 @@ WHERE {
 		OPTIONAL {?type skos:prefLabel ?typeLabelLg2 . FILTER (LANG(?typeLabelLg2) = ?lg2)}
 	}
 
+	#Theme
+    OPTIONAL {
+        ?series dcterms:subject ?theme
+    }
+
 	#Filtre sur typeId
 	<#if type != "">
       FILTER (?typeID= '${type}')
@@ -41,4 +49,7 @@ WHERE {
 	FILTER(?lastUpdate >= '${date}'^^xsd:date)
 	</#if>
 }
+
+GROUP BY ?series ?seriesId ?seriesLabelLg1 ?seriesLabelLg2 ?seriesAltLabelLg1 ?seriesAltLabelLg2
+         ?type ?typeID ?typeLabelLg1 ?typeLabelLg2
 ORDER BY ?seriesId

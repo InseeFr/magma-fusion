@@ -9011,9 +9011,9 @@ components:
         wrapped: true
         name: Definition
       items:
-        $ref: '#/components/schemas/SerieForList'
+        $ref: '#/components/schemas/SeriesForList'
 
-    SerieForList:
+    SeriesForList:
       type: object
       properties:
         seriesId:
@@ -9030,6 +9030,10 @@ components:
             $ref: './langue-contenu.schema.json'
         type:
           $ref: 'id-uri-label.schema.json'
+        theme:
+          type: array
+          items:
+            $ref: '#/components/schemas/Theme'
 
     Serie:
       type: object
