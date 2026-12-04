@@ -2,6 +2,7 @@ package fr.insee.rmes.magmafusion.services;
 
 import fr.insee.rmes.magmafusion.api.requestprocessor.RequestProcessor;
 import fr.insee.rmes.magmafusion.model.*;
+import fr.insee.rmes.magmafusion.queries.parameters.DatasetsRequestParametizer;
 import fr.insee.rmes.magmafusion.queries.parameters.DocumentRequestParametizer;
 import fr.insee.rmes.magmafusion.queries.parameters.OperationsDocumentsRequestParametizer;
 import fr.insee.rmes.magmafusion.utils.*;
@@ -170,12 +171,12 @@ public class OperationsServiceImpl implements OperationsService {
     }
 
     @Override
-    public List<SerieForList> convertSeriesDTOsToSeries(List<SeriesDTO> dtos) {
+    public List<SeriesForList> convertSeriesDTOsToSeriesForList(List<SeriesForListDTO> dtos) {
         return dtos.stream().map(this::convertSeriesDTOToSeriesItem).toList();
     }
 
-    private SerieForList convertSeriesDTOToSeriesItem(SeriesDTO dto) {
-        SerieForList serieById = new SerieForList();
+    private SeriesForList convertSeriesDTOToSeriesItem(SeriesForListDTO dto) {
+        SeriesForList serieById = new SeriesForList();
         try {
             serieById.setSeriesId(dto.seriesId());
             serieById.setUri(dto.series());
@@ -199,12 +200,45 @@ public class OperationsServiceImpl implements OperationsService {
                         lg1,lg2));
                 serieById.setType(type);
             }
+            if (StringUtils.hasText(dto.themes())) {
+                List<String> urisThemes = List.of(dto.themes().split(","));
+                List<Theme> themesList = getThemes(urisThemes);
+                serieById.setTheme(themesList);
+            }
             return serieById;
         } catch (Exception e){
             log.error("Unexpected error while converting series DTO id: {} for list", dto.seriesId(), e);
             throw  e;
         }
 
+    }
+
+    protected List<Theme> getThemes(List<String> urisThemes) {
+        List<Theme> themes = new ArrayList<>();
+        for (String uri : urisThemes) {
+            try {
+                Theme themeLabel = new Theme();
+                themeLabel.setUri(uri);
+                ThemeDTO themeDTO = this.requestProcessor.queryToFindThemes()
+                        .with(DatasetsRequestParametizer.ofUri(uri))
+                        .executeQuery()
+                        .singleResult(ThemeDTO.class)
+                        .result();
+                if (themeDTO != null) {
+                    List<LocalisedContenu> themeTitles = buildLocalisedLabels(
+                            themeDTO.labelThemeLg1(),
+                            themeDTO.labelThemeLg2(),
+                            lg1, lg2
+                    );
+                    themeLabel.setLabel(themeTitles);
+                    themeLabel.setUri(themeDTO.uri());
+                    themes.add(themeLabel);
+                }
+            } catch (Exception e){
+                log.error("Failed to fetch themes for URI: {}. Error: {}", uri, e.getMessage(), e);
+            }
+        }
+        return themes;
     }
 
     private IdUriLabel parseFamille(String raw) {
