@@ -32,12 +32,12 @@ public class OperationsServiceImpl implements OperationsService {
     public OperationsServiceImpl(
             @Value("${fr.insee.rmes.magmafusion.lg1}") String lg1,
             @Value("${fr.insee.rmes.magmafusion.lg2}") String lg2,
-            @Value("${fr.insee.rmes.magmafusion.gestion.baseURI:http://id.insee.fr/}") String baseUri,
+            @Value("${fr.insee.rmes.magmafusion.baseURI:http://id.insee.fr}") String baseUri,
             RequestProcessor requestProcessor
     ) {
         this.lg1 = lg1;
         this.lg2 = lg2;
-        this.collectionDocumentsConcept = baseUri + COLLECTION_DOCUMENTS_CONCEPT_PATH;
+        this.collectionDocumentsConcept = baseUri + "/" + COLLECTION_DOCUMENTS_CONCEPT_PATH;
         this.requestProcessor = requestProcessor;
     }
 
