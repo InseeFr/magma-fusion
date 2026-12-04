@@ -16,7 +16,7 @@ public record DatasetsRequestParametizer(String id, String uri, String date) imp
         return new DatasetsRequestParametizer(id, null, null);
     }
 
-    // for getDatasetByIdTemporalResolution and getThemes
+    // for getDatasetByIdTemporalResolution
     public static DatasetsRequestParametizer ofUri(String uri){
         return new DatasetsRequestParametizer(null, uri, null);
     }

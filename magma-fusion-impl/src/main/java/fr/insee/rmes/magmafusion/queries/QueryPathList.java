@@ -15,7 +15,7 @@ public class QueryPathList {
     public static final String DATASET_TEMPORAL_RESOLUTION = "datasets/getDatasetByIdTemporalResolution.ftlh";
     public static final String DATASET_SPATIAL_RESOLUTION = "datasets/getDatasetByIdSpatialResolution.ftlh";
     public static final String DATASET_STATISTICAL = "datasets/getDatasetByIdStatisticalUnit.ftlh";
-    public static final String DATASET_THEMES = "datasets/getDatasetByIdTheme.ftlh";
+
     public static final String DATASET_A_ETE_GENERE_PAR = "datasets/getDatasetByIdAEteGenerePar.ftlh";
     public static final String DISTRIBUTIONS_BY_DATASET_ID = "datasets/getDistributionsById.ftlh";
 
@@ -23,6 +23,8 @@ public class QueryPathList {
     public static final String CONCEPT = "concepts/getConceptByCode.ftlh";
     public static final String CONCEPTS = "concepts/getConceptsByLabelOrCollection.ftlh";
     public static final String NEARBY_CONCEPTS = "concepts/getLinkedConceptsQuery.ftlh";
+    public static final String THEMES = "concepts/getTheme.ftlh";
+
     public static final String INTITULES_ALTERNATIFS = "concepts/getConceptIntitulesAlternatifs.ftlh";
     public static final String TERRITOIRE = "geographie/getTerritoireByCodeDateNomCommune.ftlh";
     public static final String COMMUNE_CANTONS = "geographie/getCommuneCantonsByCodeDate.ftlh";
