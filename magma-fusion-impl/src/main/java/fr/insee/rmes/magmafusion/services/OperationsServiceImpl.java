@@ -177,6 +177,7 @@ public class OperationsServiceImpl implements OperationsService {
 
     private SeriesForList convertSeriesDTOToSeriesItem(SeriesForListDTO dto) {
         SeriesForList serieById = new SeriesForList();
+        serieById.theme(null);
         try {
             serieById.setSeriesId(dto.seriesId());
             serieById.setUri(dto.series());

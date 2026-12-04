@@ -47,7 +47,17 @@
         "contenu" : "Survey",
         "langue" : "en"
       } ]
-    }
+    },
+    "theme" : [ {
+      "uri" : "http://bauhaus/concepts/theme/themeSeriePrincipaleTest",
+      "label" : [ {
+        "contenu" : "Libelle Theme fr",
+        "langue" : "fr"
+      }, {
+        "contenu" : "Label Theme en",
+        "langue" : "en"
+      } ]
+    } ]
   },
   {
     "seriesId": "idSerieSuivanteTest",

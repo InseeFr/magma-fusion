@@ -34,7 +34,8 @@
         insee:dataCollector <http://bauhaus/organisations/insee/HIE1000000> ;
         dc:creator <http://bauhaus/organisations/idOrganisationProprietaireTest> ;
         dcterms:publisher <http://bauhaus/organisations/idOrganisationResponsableTest> ;
-        dcterms:contributor <http://bauhaus/organisations/idOrganisationPartenaireTest> .
+        dcterms:contributor <http://bauhaus/organisations/idOrganisationPartenaireTest> ;
+        dcterms:subject <http://bauhaus/concepts/theme/themeSeriePrincipaleTest> .
 
    <http://bauhaus/organisations/insee/HIE1000000>
         rdf:type org:Organization ;
@@ -438,4 +439,11 @@
 <http://rdf.insee.fr/graphes/qualite/territoires> {
     <http://id.insee.fr/qualite/territoire/franceTerritoireTest>
         rdfs:label "France territoire test"@fr .
+}
+
+<http://rdf.insee.fr/graphes/concepts> {
+   <http://bauhaus/concepts/theme/themeSeriePrincipaleTest>
+        rdf:type skos:Concept ;
+        skos:prefLabel "Libelle Theme fr"@fr ;
+        skos:prefLabel "Label Theme en"@en .
 }
