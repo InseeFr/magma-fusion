@@ -2,6 +2,7 @@ package fr.insee.rmes.magmafusion.services;
 
 import fr.insee.rmes.magmafusion.api.requestprocessor.RequestProcessor;
 import fr.insee.rmes.magmafusion.model.*;
+import fr.insee.rmes.magmafusion.queries.parameters.ConceptsRequestParametizer;
 import fr.insee.rmes.magmafusion.queries.parameters.DatasetsRequestParametizer;
 import fr.insee.rmes.magmafusion.utils.*;
 import lombok.extern.slf4j.Slf4j;
@@ -383,12 +384,12 @@ public class DatasetsServiceImpl implements DatasetsService {
 
     protected List<Theme> getThemes(List<String> urisThemes) {
         List<Theme> themes = new ArrayList<>();
-        for (String uri : urisThemes) {
+        for (String uriConcept : urisThemes) {
             try {
                 Theme themeLabel = new Theme();
-                themeLabel.setUri(uri);
+                themeLabel.setUri(uriConcept);
                 ThemeDTO themeDTO = this.requestProcessor.queryToFindThemes()
-                        .with(DatasetsRequestParametizer.ofUri(uri))
+                        .with(ConceptsRequestParametizer.ofUri(uriConcept))
                         .executeQuery()
                         .singleResult(ThemeDTO.class)
                         .result();
@@ -403,7 +404,7 @@ public class DatasetsServiceImpl implements DatasetsService {
                     themes.add(themeLabel);
                 }
             } catch (Exception e){
-                log.error("Failed to fetch themes for URI: {}. Error: {}", uri, e.getMessage(), e);
+                log.error("Failed to fetch themes for URI: {}. Error: {}", uriConcept, e.getMessage(), e);
             }
         }
         return themes;

@@ -29,7 +29,35 @@
     "label": [
       {"langue": "fr", "contenu": "Label Série fr"},
       {"langue": "en", "contenu": "Series Label en"}
-    ]
+    ],
+    "altLabel" : [ {
+      "contenu" : "AltLabel Série fr",
+      "langue" : "fr"
+    }, {
+      "contenu" : "Series AltLabel en",
+      "langue" : "en"
+    } ],
+    "type" : {
+      "id" : "E",
+      "uri" : "http://bauhaus/concepts/type/E",
+      "label" : [ {
+        "contenu" : "Enquête",
+        "langue" : "fr"
+      }, {
+        "contenu" : "Survey",
+        "langue" : "en"
+      } ]
+    },
+    "theme" : [ {
+      "uri" : "http://bauhaus/concepts/theme/themeSeriePrincipaleTest",
+      "label" : [ {
+        "contenu" : "Libelle Theme fr",
+        "langue" : "fr"
+      }, {
+        "contenu" : "Label Theme en",
+        "langue" : "en"
+      } ]
+    } ]
   },
   {
     "seriesId": "idSerieSuivanteTest",

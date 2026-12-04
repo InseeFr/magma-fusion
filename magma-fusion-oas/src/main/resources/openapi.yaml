@@ -2124,7 +2124,13 @@ paths:
       parameters:
         - name: dateMiseAJour
           in: query
-          description: 'Date of last update. Example: 2023-01-31'
+          description: 'Date of last update. Example : 2023-01-31'
+          required: false
+          schema:
+            type: string
+        - name: type
+          in: query
+          description: 'Type. Example : M'
           required: false
           schema:
             type: string
@@ -2284,7 +2290,7 @@ paths:
       parameters:
         - name: dateMiseAJour
           in: query
-          description: 'Date of last update. Example: 2023-01-31'
+          description: 'Date of last update. Example : 2023-01-31'
           required: false
           schema:
             type: string
@@ -6949,6 +6955,19 @@ components:
               langue: 'fr'
             - contenu: 'Innovation survey'
               langue: 'en'
+          altLabel:
+            - contenu: 'CIS'
+              langue: 'fr'
+            - contenu: 'CIS'
+              langue: 'en'
+          type:
+            id: 'S'
+            uri: 'http://bauhaus/codes/categorieSource/S'
+            label:
+              - contenu: 'Enquête'
+                langue: 'fr'
+              - contenu: 'Survey'
+                langue: 'en'
         - seriesId: 's1002'
           uri: 'http://bauhaus/operations/serie/s1002'
           label:
@@ -6956,6 +6975,19 @@ components:
               langue: 'fr'
             - contenu: 'Survey among people who use care services'
               langue: 'en'
+          altLabel:
+            - contenu: 'Enquête Sans Domicile'
+              langue: 'fr'
+            - contenu: 'Homeless Survey'
+              langue: 'en'
+          type:
+            id: 'S'
+            uri: 'http://bauhaus/codes/categorieSource/S'
+            label:
+              - contenu: 'Enquête'
+                langue: 'fr'
+              - contenu: 'Survey'
+                langue: 'en'
 
     Operation:
       value:
@@ -8979,7 +9011,29 @@ components:
         wrapped: true
         name: Definition
       items:
-        $ref: '#/components/schemas/Serie'
+        $ref: '#/components/schemas/SeriesForList'
+
+    SeriesForList:
+      type: object
+      properties:
+        seriesId:
+          type: string
+        uri:
+          type: string
+        label:
+          type: array
+          items:
+            $ref: './langue-contenu.schema.json'
+        altLabel:
+          type: array
+          items:
+            $ref: './langue-contenu.schema.json'
+        type:
+          $ref: 'id-uri-label.schema.json'
+        theme:
+          type: array
+          items:
+            $ref: '#/components/schemas/Theme'
 
     Serie:
       type: object
