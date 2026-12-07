@@ -297,7 +297,6 @@ public class OperationsServiceImpl implements OperationsService {
         if (raw == null || raw.isBlank()) {
             return null;
         }
-
         for (String item : raw.split("\\|")) {
             IdUriLabel ref = parseIdUriLabelItem(item);
             if (ref != null) {
@@ -487,6 +486,7 @@ public class OperationsServiceImpl implements OperationsService {
                 log.warn("type of rubrique unknown or null : {}", rubriqueDTO.type());
                 break;
         }
+
         return rubrique;
     }
 
