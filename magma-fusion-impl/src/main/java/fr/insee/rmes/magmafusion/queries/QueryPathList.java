@@ -9,6 +9,11 @@ public class QueryPathList {
     public static final String OPERATION_BY_CODE = "seriesOperations/getOperationByCode.ftlh";
     public static final String ALL_SERIES = "seriesOperations/getAllSeries.ftlh";
     public static final String INDICATOR_BY_ID = "seriesOperations/getIndicatorById.ftlh";
+    public static final String RAPPORT_QUALITE = "seriesOperations/getDocumentationTitleByIdSims.ftlh";
+    public static final String RUBRIQUES = "seriesOperations/getDocumentationRubricsByIdSims.ftlh";
+    public static final String DOCUMENTS = "seriesOperations/getDocumentsQueryByIdSimsIdRubric.ftlh";
+    public static final String DOCUMENT = "seriesOperations/getDocumentByUri.ftlh";
+    public static final String DOCUMENT_RUBRIC_CONCEPTS = "seriesOperations/getDocumentRubricConcepts.ftlh";
 
     public static final String ALL_DATASETS = "datasets/getListDatasets.ftlh";
     public static final String DATASET_BY_ID = "datasets/getDatasetById.ftlh";
@@ -40,11 +45,7 @@ public class QueryPathList {
     public static final String PAYS_PRECEDENTS = "geographie/getPaysPrecedents.ftlh";
     public static final String PAYS_SUIVANTS = "geographie/getPaysSuivants.ftlh";
     public static final String TERRITOIRES_LIES = "geographie/getTerritoiresLies.ftlh";
-    public static final String RAPPORT_QUALITE = "operations/getDocumentationTitleByIdSimsQuery.ftlh";
-    public static final String RUBRIQUES = "operations/getDocumentationRubricsByIdSimsQuery.ftlh";
-    public static final String DOCUMENTS = "operations/getDocumentsQueryByIdSimsIdRubric.ftlh";
-    public static final String DOCUMENT = "operations/getDocumentByUriQuery.ftlh";
-    public static final String DOCUMENT_RUBRIC_CONCEPTS = "operations/getDocumentRubricConceptsQuery.ftlh";
+
     public static final String NOMENCLATURE = "classifications/getClassification.ftlh";
     public static final String NOMENCLATURE_NIVEAUX = "classifications/getLevelsClassification.ftlh";
     public static final String NOMENCLATURE_BY_CODE = "classifications/getClassificationByCode.ftlh";
