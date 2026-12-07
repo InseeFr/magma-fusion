@@ -33,8 +33,8 @@ public class OperationsEndpoints implements OperationsApi {
                                @Value("${fr.insee.rmes.magmafusion.links.baseURI}") String linksPath) {
         this.requestProcessor = requestProcessor;
         this.seriesOperationsService = seriesOperationsService;
-        this.documentsBaseUri = baseUri + documentsPath + "/";
-        this.linksBaseUri = baseUri + linksPath + "/";
+        this.documentsBaseUri = baseUri + "/" + documentsPath + "/";
+        this.linksBaseUri = baseUri + "/" + linksPath + "/";
     }
 
     @Override
@@ -115,9 +115,6 @@ public class OperationsEndpoints implements OperationsApi {
         if (rapportQualiteDTO == null){
             return ResponseEntity.notFound().build();
         }
-
-        String LG1_CL = "http://id.insee.fr/codes/langue/fr";
-        String LG2_CL = "http://id.insee.fr/codes/langue/en";
 
         List<RubriqueDTO> rubriqueList = requestProcessor.queryToFindRubriques()
                 .with(new OperationRubriquesRequestParametizer(rapportQualiteDTO.id()))
