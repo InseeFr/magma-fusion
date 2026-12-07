@@ -11,8 +11,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.server.servlet.context.ServletComponentScan;
 import org.springframework.context.annotation.Bean;
 
-import java.io.IOException;
-import java.net.URISyntaxException;
 import java.util.Locale;
 
 @org.springframework.context.annotation.Configuration
