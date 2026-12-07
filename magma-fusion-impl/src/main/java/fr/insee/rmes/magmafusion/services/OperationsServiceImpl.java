@@ -3,21 +3,20 @@ package fr.insee.rmes.magmafusion.services;
 import fr.insee.rmes.magmafusion.api.requestprocessor.RequestProcessor;
 import fr.insee.rmes.magmafusion.model.*;
 import fr.insee.rmes.magmafusion.queries.parameters.ConceptsRequestParametizer;
-import fr.insee.rmes.magmafusion.queries.parameters.DatasetsRequestParametizer;
 import fr.insee.rmes.magmafusion.queries.parameters.DocumentRequestParametizer;
 import fr.insee.rmes.magmafusion.queries.parameters.OperationsDocumentsRequestParametizer;
 import fr.insee.rmes.magmafusion.utils.*;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.util.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-import static fr.insee.rmes.magmafusion.utils.LocatingFieldsConverter.*;
+import static fr.insee.rmes.magmafusion.utils.LocatingFieldsConverter.buildLocalisedLabels;
 
 @Slf4j
 @Service
@@ -181,7 +180,7 @@ public class OperationsServiceImpl implements OperationsService {
         serieById.theme(null);
         try {
             serieById.setSeriesId(dto.seriesId());
-            serieById.setUri(dto.series());
+            serieById.setUri(dto.uri());
             serieById.setLabel(buildLocalisedLabels(
                     dto.seriesLabelLg1(),
                     dto.seriesLabelLg2(),

@@ -2,7 +2,7 @@ package fr.insee.rmes.magmafusion.utils;
 
 public record SeriesForListDTO(
         String seriesId,
-        String series,
+        String uri,
         String seriesLabelLg1,
         String seriesLabelLg2,
         String seriesAltLabelLg1,
