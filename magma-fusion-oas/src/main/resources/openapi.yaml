@@ -6968,6 +6968,13 @@ components:
                 langue: 'fr'
               - contenu: 'Survey'
                 langue: 'en'
+          theme:
+            - uri: 'http://bauhaus/concepts/theme/ent3'
+              label:
+                - contenu: 'Mondialisation, compétitivité et innovation'
+                  langue: 'fr'
+                - contenu: 'Globalization, competitivity and innovation'
+                  langue: 'en'
         - seriesId: 's1002'
           uri: 'http://bauhaus/operations/serie/s1002'
           label:
