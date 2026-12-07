@@ -49,7 +49,7 @@ public class OperationsServiceImpl implements OperationsService {
         Serie serieById = new Serie();
         try {
             serieById.setSeriesId(dto.seriesId());
-            serieById.setUri(dto.series());
+            serieById.setUri(dto.uri());
             serieById.setDateCreation(dto.created() != null ? dto.created() : null);
             serieById.setDateMiseAJour(dto.modified() != null ? dto.modified() : null);
             serieById.setStatutValidation(dto.validationState());
