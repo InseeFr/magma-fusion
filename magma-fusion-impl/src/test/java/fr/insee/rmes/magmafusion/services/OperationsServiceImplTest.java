@@ -4,6 +4,7 @@ import fr.insee.rmes.magmafusion.api.requestprocessor.RequestProcessor;
 import fr.insee.rmes.magmafusion.model.LocalisedContenu;
 import fr.insee.rmes.magmafusion.model.RapportQualite;
 import fr.insee.rmes.magmafusion.model.Rubrique;
+import fr.insee.rmes.magmafusion.queries.parameters.ConceptsRequestParametizer;
 import fr.insee.rmes.magmafusion.queries.parameters.OperationsDocumentsRequestParametizer;
 import fr.insee.rmes.magmafusion.utils.*;
 import org.junit.jupiter.api.*;
@@ -24,6 +25,7 @@ public class OperationsServiceImplTest {
 
     @BeforeEach
     void setUp() {
+        requestProcessor = mock(RequestProcessor.class, RETURNS_DEEP_STUBS);
         service = new OperationsServiceImpl("fr","en","http://bauhaus/",requestProcessor);
 
     }
@@ -719,8 +721,18 @@ public class OperationsServiceImplTest {
                     new SeriesForListDTO(
                             "s1002", "http://id.insee.fr/operations/serie/s1002",
                             "Enquête 2 FR", "Survey 2 EN", "AltLabel FR", "AltLabel EN",
-                            "http://bauhaus/codes/categorieSource/S", "type ID s1002", "type FR", "type EN", null)
+                            "http://bauhaus/codes/categorieSource/S", "type ID s1002", "type FR", "type EN", "http://bauhaus/concepts/theme/theme1s1002,http://bauhaus/concepts/theme/theme2s1002")
             );
+
+            ThemeDTO theme1s1002DTO = new ThemeDTO("http://bauhaus/concepts/theme/theme1s1002", "Label theme1 FR", "Label theme1 EN", "theme1 taxonomy");
+            ThemeDTO theme2s1002DTO = new ThemeDTO("http://bauhaus/concepts/theme/theme2s1002", "Label theme2 FR", "Label theme2 EN", "theme2 taxonomy");
+
+            when(requestProcessor.queryToFindThemes()
+                    .with(any(ConceptsRequestParametizer.class))
+                    .executeQuery()
+                    .singleResult(ThemeDTO.class)
+                    .result())
+                    .thenReturn(theme1s1002DTO, theme2s1002DTO);
 
             var result = service.convertSeriesDTOsToSeriesForList(dtos);
 
@@ -744,7 +756,18 @@ public class OperationsServiceImplTest {
                     () -> assertEquals("fr", result.get(1).getAltLabel().getFirst().getLangue()),
                     () -> assertEquals("AltLabel EN", result.get(1).getAltLabel().get(1).getContenu()),
                     () -> assertEquals("en", result.get(1).getAltLabel().get(1).getLangue()),
-                    () -> assertEquals("en", result.get(1).getAltLabel().get(1).getLangue())
+                    () -> assertEquals("en", result.get(1).getAltLabel().get(1).getLangue()),
+                    () -> assertEquals(2, result.get(1).getTheme().size()),
+                    () -> assertEquals("http://bauhaus/concepts/theme/theme1s1002", result.get(1).getTheme().getFirst().getUri()),
+                    () -> assertEquals("Label theme1 FR", result.get(1).getTheme().getFirst().getLabel().getFirst().getContenu()),
+                    () -> assertEquals("fr", result.get(1).getTheme().getFirst().getLabel().getFirst().getLangue()),
+                    () -> assertEquals("Label theme1 EN", result.get(1).getTheme().getFirst().getLabel().get(1).getContenu()),
+                    () -> assertEquals("en", result.get(1).getTheme().getFirst().getLabel().get(1).getLangue()),
+                    () -> assertEquals("http://bauhaus/concepts/theme/theme2s1002", result.get(1).getTheme().get(1).getUri()),
+                    () -> assertEquals("Label theme2 FR", result.get(1).getTheme().get(1).getLabel().getFirst().getContenu()),
+                    () -> assertEquals("fr", result.get(1).getTheme().get(1).getLabel().getFirst().getLangue()),
+                    () -> assertEquals("Label theme2 EN", result.get(1).getTheme().get(1).getLabel().get(1).getContenu()),
+                    () -> assertEquals("en", result.get(1).getTheme().get(1).getLabel().get(1).getLangue())
             );
         }
 

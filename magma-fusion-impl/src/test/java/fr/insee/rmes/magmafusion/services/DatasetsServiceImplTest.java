@@ -88,7 +88,7 @@ class DatasetsServiceImplTest {
                 .executeQuery()
                 .singleResult(ThemeDTO.class)
                 .result())
-                .thenReturn(themeDTO1, themeDTO2);   // ordre = ordre des URIs du DTO
+                .thenReturn(themeDTO1, themeDTO2);
 
         var result = service.convertDatasetByIdDTOToDataSet(fullDatasetByIdDTO());
         assertNotNull(result, "Result should not be null");
