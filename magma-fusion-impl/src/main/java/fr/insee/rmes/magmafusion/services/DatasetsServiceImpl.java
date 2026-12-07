@@ -255,13 +255,6 @@ public class DatasetsServiceImpl implements DatasetsService {
             dataSet.setaEteGenerePar(aEteGenereParList);
         }
 
-        if (StringUtils.hasText(dto.names())) {
-            dataSet.setTheme(Arrays.stream(dto.names().split(","))
-                    .filter(s -> !s.isBlank())
-                    .map(uri -> new Theme().uri(uri))
-                    .toList());
-        }
-
         if (StringUtils.hasText(dto.relations())) {
             dataSet.setRelations(Arrays.stream(dto.relations().split(","))
                     .filter(s -> !s.isBlank())

@@ -4,11 +4,22 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.insee.rmes.magmafusion.api.requestprocessor.RequestProcessor;
 import fr.insee.rmes.magmafusion.model.IdLabel;
 import fr.insee.rmes.magmafusion.model.Label;
+import fr.insee.rmes.magmafusion.model.Theme;
+import fr.insee.rmes.magmafusion.queries.parameters.ConceptsRequestParametizer;
 import fr.insee.rmes.magmafusion.queries.parameters.DatasetsRequestParametizer;
+import fr.insee.rmes.magmafusion.queries.parameters.OperationsDocumentsRequestParametizer;
 import fr.insee.rmes.magmafusion.utils.*;
 import org.json.JSONException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Answers;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
 
@@ -25,19 +36,21 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class DatasetsServiceImplTest {
 
+    @Mock(answer = Answers.RETURNS_DEEP_STUBS)
     private RequestProcessor requestProcessor;
 
-    private DatasetsServiceImpl service;
+    @InjectMocks
+    DatasetsServiceImpl service;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
 
     @BeforeEach
     void setUp() {
-        requestProcessor = mock(RequestProcessor.class, RETURNS_DEEP_STUBS);
         service = new DatasetsServiceImpl("fr", "en", requestProcessor);
     }
 
@@ -237,15 +250,40 @@ class DatasetsServiceImplTest {
         assertNull(service.convertDatasetByIdDTOToDataSet(minimalDatasetByIdDTO()).getaEteGenerePar());
     }
 
-    @Test
-    void should_parse_theme_as_uri_list() {
-        var result = service.convertDatasetByIdDTOToDataSet(fullDatasetByIdDTO());
 
-        assertAll(
-                () -> assertEquals(2, result.getTheme().size()),
-                () -> assertEquals("http://theme/theme1", result.getTheme().get(0).getUri()),
-                () -> assertEquals("http://theme/theme2", result.getTheme().get(1).getUri())
-        );
+    @Test
+    void should_parse_themes(){
+        ThemeDTO themeDTO = new ThemeDTO("http://uri/theme1", "Label theme1 FR", "Label theme1 EN", "theme1 taxonomy");
+        when(requestProcessor.queryToFindThemes()
+                .with(any(ConceptsRequestParametizer.class))
+                .executeQuery()
+                .singleResult(ThemeDTO.class)
+                .result())
+                .thenReturn(themeDTO);
+        List<Theme> themes = service.getThemes(List.of("http://uri/theme1"));
+        assertEquals(1, themes.size());
+        assertEquals("http://uri/theme1", themes.get(0).getUri());
+        assertEquals("Label theme1 FR", themes.getFirst().getLabel().getFirst().getContenu());
+        assertEquals("fr", themes.getFirst().getLabel().getFirst().getLangue());
+    }
+    @Test
+    void getThemes_with_several_Uri() {
+        ThemeDTO themeDTO1 = new ThemeDTO("http://uri/theme1", "Label theme1 FR", "Label theme1 EN", "theme1 taxonomy");
+        ThemeDTO themeDTO2 = new ThemeDTO("http://uri/theme2", "Label theme2 FR", "Label theme2 EN", "theme2 taxonomy");
+
+        when(requestProcessor.queryToFindThemes()
+                .with(any(ConceptsRequestParametizer.class))
+                .executeQuery()
+                .singleResult(ThemeDTO.class)
+                .result())
+                .thenReturn(themeDTO1, themeDTO2);
+
+        List<Theme> themes = service.getThemes(
+                List.of("http://uri/theme1", "http://uri/theme2"));
+
+        assertEquals(2, themes.size());
+        assertEquals("http://uri/theme1", themes.get(0).getUri());
+        assertEquals("http://uri/theme2", themes.get(1).getUri());
     }
 
     @Test
@@ -561,7 +599,6 @@ class DatasetsServiceImplTest {
                 "12",
                 "DG75-E330$Division ESPRI$ESPRI Division",
                 "http://bauhaus/operations/serie/serieGeneratrice",
-                "http://theme/theme1,http://theme/theme2",
                 "ds-source-1",
                 "http://ds/related1,http://ds/related2",
                 "keyWord FR", "keyWord EN",
@@ -569,7 +606,7 @@ class DatasetsServiceImplTest {
                 "temporalResolution FR, temporalResolution EN",
                 null,
                 null,
-                "uri/theme1, uri/theme2"
+                "http://uri/theme1, http://uri/theme2"
         );
     }
 
@@ -599,7 +636,7 @@ class DatasetsServiceImplTest {
                 null, null, null, null,
                 null, null,
                 null, null, null, null,
-                null, null, null,
+                null, null,
                 null, null, null,
                 null,
                 null,
@@ -617,7 +654,7 @@ class DatasetsServiceImplTest {
                 null, null, null, null, null, null, null, null, null, null,
                 null, null, null, null, null, null, null, null,
                 null, null, null, null, null,
-                null, null, null, null, null, null, creators, null, null,
+                null, null, null, null, null, null, creators, null,
                 null,null, null, null, null, null, null, null, null
         );
     }
