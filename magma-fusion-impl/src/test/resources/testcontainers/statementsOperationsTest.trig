@@ -280,8 +280,6 @@
 
     <http://bauhaus/qualite/attribut/9997/I.18.12/texte> rdf:type <http://purl.org/dc/dcmitype/Text> ;
         insee:additionalMaterial ( <http://id.insee.fr/documents/page/9101> <http://id.insee.fr/documents/document/9103> ) .
-        dc:language "fr" ;
-        dcterms:extent "2048"^^xsd:integer .
 }
 
 <http://rdf.insee.fr/graphes/qualite/documents> {
