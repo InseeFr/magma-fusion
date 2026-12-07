@@ -2,7 +2,6 @@ package fr.insee.rmes.magmafusion.services;
 
 import fr.insee.rmes.magmafusion.api.requestprocessor.RequestProcessor;
 import fr.insee.rmes.magmafusion.model.*;
-import fr.insee.rmes.magmafusion.queries.parameters.ConceptsRequestParametizer;
 import fr.insee.rmes.magmafusion.queries.parameters.DocumentRequestParametizer;
 import fr.insee.rmes.magmafusion.queries.parameters.OperationsDocumentsRequestParametizer;
 import fr.insee.rmes.magmafusion.utils.*;
@@ -34,13 +33,13 @@ public class OperationsServiceImpl implements OperationsService {
     public OperationsServiceImpl(
             @Value("${fr.insee.rmes.magmafusion.lg1}") String lg1,
             @Value("${fr.insee.rmes.magmafusion.lg2}") String lg2,
-            @Value("${fr.insee.rmes.magmafusion.gestion.baseURI:http://id.insee.fr/}") String baseUri,
+            @Value("${fr.insee.rmes.magmafusion.baseURI:http://id.insee.fr}") String baseUri,
             RequestProcessor requestProcessor,
             ConceptService conceptService
     ) {
         this.lg1 = lg1;
         this.lg2 = lg2;
-        this.collectionDocumentsConcept = baseUri + COLLECTION_DOCUMENTS_CONCEPT_PATH;
+        this.collectionDocumentsConcept = baseUri + "/" + COLLECTION_DOCUMENTS_CONCEPT_PATH;
         this.requestProcessor = requestProcessor;
         this.conceptService = conceptService;
     }
@@ -311,7 +310,6 @@ public class OperationsServiceImpl implements OperationsService {
         if (raw == null || raw.isBlank()) {
             return null;
         }
-
         for (String item : raw.split("\\|")) {
             IdUriLabel ref = parseIdUriLabelItem(item);
             if (ref != null) {
@@ -501,6 +499,7 @@ public class OperationsServiceImpl implements OperationsService {
                 log.warn("type of rubrique unknown or null : {}", rubriqueDTO.type());
                 break;
         }
+
         return rubrique;
     }
 
