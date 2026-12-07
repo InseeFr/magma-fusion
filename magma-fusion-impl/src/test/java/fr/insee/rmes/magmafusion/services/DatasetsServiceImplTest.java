@@ -7,7 +7,6 @@ import fr.insee.rmes.magmafusion.model.Label;
 import fr.insee.rmes.magmafusion.model.Theme;
 import fr.insee.rmes.magmafusion.queries.parameters.ConceptsRequestParametizer;
 import fr.insee.rmes.magmafusion.queries.parameters.DatasetsRequestParametizer;
-import fr.insee.rmes.magmafusion.queries.parameters.OperationsDocumentsRequestParametizer;
 import fr.insee.rmes.magmafusion.utils.*;
 import org.json.JSONException;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,7 +15,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Answers;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -34,7 +32,7 @@ import static fr.insee.rmes.magmafusion.services.utils.TestsResourceLoaderServic
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -81,6 +79,17 @@ class DatasetsServiceImplTest {
 
     @Test
     void should_map_basic_fields() throws IOException, JSONException {
+
+        ThemeDTO themeDTO1 = new ThemeDTO("http://uri/theme1", "Label theme1 FR", "Label theme1 EN", "theme1 taxonomy");
+        ThemeDTO themeDTO2 = new ThemeDTO("http://uri/theme2", "Label theme2 FR", "Label theme2 EN", "theme2 taxonomy");
+
+        when(requestProcessor.queryToFindThemes()
+                .with(any(ConceptsRequestParametizer.class))
+                .executeQuery()
+                .singleResult(ThemeDTO.class)
+                .result())
+                .thenReturn(themeDTO1, themeDTO2);   // ordre = ordre des URIs du DTO
+
         var result = service.convertDatasetByIdDTOToDataSet(fullDatasetByIdDTO());
         assertNotNull(result, "Result should not be null");
 
@@ -265,7 +274,10 @@ class DatasetsServiceImplTest {
         assertEquals("http://uri/theme1", themes.get(0).getUri());
         assertEquals("Label theme1 FR", themes.getFirst().getLabel().getFirst().getContenu());
         assertEquals("fr", themes.getFirst().getLabel().getFirst().getLangue());
+        assertEquals("Label theme1 EN", themes.getFirst().getLabel().get(1).getContenu());
+        assertEquals("en", themes.getFirst().getLabel().get(1).getLangue());
     }
+
     @Test
     void getThemes_with_several_Uri() {
         ThemeDTO themeDTO1 = new ThemeDTO("http://uri/theme1", "Label theme1 FR", "Label theme1 EN", "theme1 taxonomy");
@@ -283,7 +295,15 @@ class DatasetsServiceImplTest {
 
         assertEquals(2, themes.size());
         assertEquals("http://uri/theme1", themes.get(0).getUri());
+        assertEquals("Label theme1 FR", themes.getFirst().getLabel().getFirst().getContenu());
+        assertEquals("fr", themes.getFirst().getLabel().getFirst().getLangue());
+        assertEquals("Label theme1 EN", themes.getFirst().getLabel().get(1).getContenu());
+        assertEquals("en", themes.getFirst().getLabel().get(1).getLangue());
         assertEquals("http://uri/theme2", themes.get(1).getUri());
+        assertEquals("Label theme2 FR", themes.get(1).getLabel().getFirst().getContenu());
+        assertEquals("fr", themes.get(1).getLabel().getFirst().getLangue());
+        assertEquals("Label theme2 EN", themes.get(1).getLabel().get(1).getContenu());
+        assertEquals("en", themes.get(1).getLabel().get(1).getLangue());
     }
 
     @Test
