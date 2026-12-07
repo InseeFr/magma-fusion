@@ -1,5 +1,6 @@
 package fr.insee.rmes.magmafusion.services;
 
+import fr.insee.rmes.magmafusion.api.requestprocessor.RequestProcessor;
 import fr.insee.rmes.magmafusion.model.Concept;
 import fr.insee.rmes.magmafusion.model.LocalisedContenu;
 import fr.insee.rmes.magmafusion.model.NearbyConcept;
@@ -16,10 +17,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ConceptServiceImplTest {
 
     private ConceptServiceImpl service;
+    private RequestProcessor requestProcessor;
 
     @BeforeEach
     void setUp() {
-        service = new ConceptServiceImpl("fr","en");
+        service = new ConceptServiceImpl("fr","en", requestProcessor);
     }
 
 

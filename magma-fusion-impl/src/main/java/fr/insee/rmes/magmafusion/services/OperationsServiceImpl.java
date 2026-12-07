@@ -29,17 +29,20 @@ public class OperationsServiceImpl implements OperationsService {
     private final String lg2;
     private final String collectionDocumentsConcept;
     private final RequestProcessor requestProcessor;
+    private final ConceptService conceptService;
 
     public OperationsServiceImpl(
             @Value("${fr.insee.rmes.magmafusion.lg1}") String lg1,
             @Value("${fr.insee.rmes.magmafusion.lg2}") String lg2,
             @Value("${fr.insee.rmes.magmafusion.gestion.baseURI:http://id.insee.fr/}") String baseUri,
-            RequestProcessor requestProcessor
+            RequestProcessor requestProcessor,
+            ConceptService conceptService
     ) {
         this.lg1 = lg1;
         this.lg2 = lg2;
         this.collectionDocumentsConcept = baseUri + COLLECTION_DOCUMENTS_CONCEPT_PATH;
         this.requestProcessor = requestProcessor;
+        this.conceptService = conceptService;
     }
 
 
@@ -203,7 +206,7 @@ public class OperationsServiceImpl implements OperationsService {
             }
             if (StringUtils.hasText(dto.themes())) {
                 List<String> urisThemes = List.of(dto.themes().split(","));
-                List<Theme> themesList = getThemes(urisThemes);
+                List<Theme> themesList = conceptService.getThemes(urisThemes);
                 serieById.setTheme(themesList);
             }
             return serieById;
@@ -214,33 +217,6 @@ public class OperationsServiceImpl implements OperationsService {
 
     }
 
-    protected List<Theme> getThemes(List<String> urisThemes) {
-        List<Theme> themes = new ArrayList<>();
-        for (String uriConcept : urisThemes) {
-            try {
-                Theme themeLabel = new Theme();
-                themeLabel.setUri(uriConcept);
-                ThemeDTO themeDTO = this.requestProcessor.queryToFindThemes()
-                        .with(ConceptsRequestParametizer.ofUri(uriConcept))
-                        .executeQuery()
-                        .singleResult(ThemeDTO.class)
-                        .result();
-                if (themeDTO != null) {
-                    List<LocalisedContenu> themeTitles = buildLocalisedLabels(
-                            themeDTO.labelThemeLg1(),
-                            themeDTO.labelThemeLg2(),
-                            lg1, lg2
-                    );
-                    themeLabel.setLabel(themeTitles);
-                    themeLabel.setUri(themeDTO.uri());
-                    themes.add(themeLabel);
-                }
-            } catch (Exception e){
-                log.error("Failed to fetch themes for URI: {}. Error: {}", uriConcept, e.getMessage(), e);
-            }
-        }
-        return themes;
-    }
 
     private IdUriLabel parseFamille(String raw) {
         if (raw == null || raw.isBlank()) {

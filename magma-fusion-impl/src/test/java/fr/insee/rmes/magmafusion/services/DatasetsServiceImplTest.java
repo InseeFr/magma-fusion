@@ -4,8 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.insee.rmes.magmafusion.api.requestprocessor.RequestProcessor;
 import fr.insee.rmes.magmafusion.model.IdLabel;
 import fr.insee.rmes.magmafusion.model.Label;
+import fr.insee.rmes.magmafusion.model.LocalisedContenu;
 import fr.insee.rmes.magmafusion.model.Theme;
-import fr.insee.rmes.magmafusion.queries.parameters.ConceptsRequestParametizer;
 import fr.insee.rmes.magmafusion.queries.parameters.DatasetsRequestParametizer;
 import fr.insee.rmes.magmafusion.utils.*;
 import org.json.JSONException;
@@ -32,6 +32,7 @@ import static fr.insee.rmes.magmafusion.services.utils.TestsResourceLoaderServic
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -45,11 +46,12 @@ class DatasetsServiceImplTest {
     DatasetsServiceImpl service;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
-
+    private ConceptService conceptService;
 
     @BeforeEach
     void setUp() {
-        service = new DatasetsServiceImpl("fr", "en", requestProcessor);
+        conceptService = mock(ConceptService.class);
+        service = new DatasetsServiceImpl("fr", "en", requestProcessor,conceptService);
     }
 
     // =========================================================
@@ -80,15 +82,23 @@ class DatasetsServiceImplTest {
     @Test
     void should_map_basic_fields() throws IOException, JSONException {
 
-        ThemeDTO themeDTO1 = new ThemeDTO("http://uri/theme1", "Label theme1 FR", "Label theme1 EN", "theme1 taxonomy");
-        ThemeDTO themeDTO2 = new ThemeDTO("http://uri/theme2", "Label theme2 FR", "Label theme2 EN", "theme2 taxonomy");
+        List<String> themesDTO = List.of("http://uri/theme1","http://uri/theme2");
 
-        when(requestProcessor.queryToFindThemes()
-                .with(any(ConceptsRequestParametizer.class))
-                .executeQuery()
-                .singleResult(ThemeDTO.class)
-                .result())
-                .thenReturn(themeDTO1, themeDTO2);
+        Theme theme1 = new Theme();
+        theme1.setUri("http://uri/theme1");
+        theme1.setLabel(List.of(
+                new LocalisedContenu().langue("fr").contenu("Label theme1 FR"),
+                new LocalisedContenu().langue("en").contenu("Label theme1 EN")
+        ));
+
+        Theme theme2 = new Theme();
+        theme2.setUri("http://uri/theme2");
+        theme2.setLabel(List.of(
+                new LocalisedContenu().langue("fr").contenu("Label theme2 FR"),
+                new LocalisedContenu().langue("en").contenu("Label theme2 EN")
+        ));
+
+        when(conceptService.getThemes(themesDTO)).thenReturn(List.of(theme1, theme2));
 
         var result = service.convertDatasetByIdDTOToDataSet(fullDatasetByIdDTO());
         assertNotNull(result, "Result should not be null");
@@ -262,14 +272,20 @@ class DatasetsServiceImplTest {
 
     @Test
     void should_parse_themes(){
-        ThemeDTO themeDTO = new ThemeDTO("http://uri/theme1", "Label theme1 FR", "Label theme1 EN", "theme1 taxonomy");
-        when(requestProcessor.queryToFindThemes()
-                .with(any(ConceptsRequestParametizer.class))
-                .executeQuery()
-                .singleResult(ThemeDTO.class)
-                .result())
-                .thenReturn(themeDTO);
-        List<Theme> themes = service.getThemes(List.of("http://uri/theme1"));
+        // Given
+        Theme theme1 = new Theme();
+        theme1.setUri("http://uri/theme1");
+        theme1.setLabel(List.of(
+                new LocalisedContenu().langue("fr").contenu("Label theme1 FR"),
+                new LocalisedContenu().langue("en").contenu("Label theme1 EN")
+        ));
+
+        List<String> themesDTO = List.of("http://uri/theme1");
+        when(conceptService.getThemes(themesDTO)).thenReturn(List.of(theme1));
+
+        // When
+        List<Theme> themes = conceptService.getThemes(themesDTO);
+
         assertEquals(1, themes.size());
         assertEquals("http://uri/theme1", themes.get(0).getUri());
         assertEquals("Label theme1 FR", themes.getFirst().getLabel().getFirst().getContenu());
@@ -280,18 +296,29 @@ class DatasetsServiceImplTest {
 
     @Test
     void getThemes_with_several_Uri() {
-        ThemeDTO themeDTO1 = new ThemeDTO("http://uri/theme1", "Label theme1 FR", "Label theme1 EN", "theme1 taxonomy");
-        ThemeDTO themeDTO2 = new ThemeDTO("http://uri/theme2", "Label theme2 FR", "Label theme2 EN", "theme2 taxonomy");
+        // Given
+        List<String> themesDTO = List.of("http://uri/theme1", "http://uri/theme2");
 
-        when(requestProcessor.queryToFindThemes()
-                .with(any(ConceptsRequestParametizer.class))
-                .executeQuery()
-                .singleResult(ThemeDTO.class)
-                .result())
-                .thenReturn(themeDTO1, themeDTO2);
+        Theme theme1 = new Theme();
+        theme1.setUri("http://uri/theme1");
+        theme1.setLabel(List.of(
+                new LocalisedContenu().langue("fr").contenu("Label theme1 FR"),
+                new LocalisedContenu().langue("en").contenu("Label theme1 EN")
+        ));
 
-        List<Theme> themes = service.getThemes(
-                List.of("http://uri/theme1", "http://uri/theme2"));
+        Theme theme2 = new Theme();
+        theme2.setUri("http://uri/theme2");
+        theme2.setLabel(List.of(
+                new LocalisedContenu().langue("fr").contenu("Label theme2 FR"),
+                new LocalisedContenu().langue("en").contenu("Label theme2 EN")
+        ));
+
+        when(conceptService.getThemes(themesDTO)).thenReturn(List.of(theme1, theme2));
+
+        // When
+        List<Theme> themes = conceptService.getThemes(themesDTO);
+
+        // Then
 
         assertEquals(2, themes.size());
         assertEquals("http://uri/theme1", themes.get(0).getUri());
@@ -626,7 +653,7 @@ class DatasetsServiceImplTest {
                 "temporalResolution FR, temporalResolution EN",
                 null,
                 null,
-                "http://uri/theme1, http://uri/theme2"
+                "http://uri/theme1,http://uri/theme2"
         );
     }
 

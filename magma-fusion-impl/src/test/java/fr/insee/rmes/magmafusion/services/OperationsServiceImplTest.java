@@ -4,7 +4,7 @@ import fr.insee.rmes.magmafusion.api.requestprocessor.RequestProcessor;
 import fr.insee.rmes.magmafusion.model.LocalisedContenu;
 import fr.insee.rmes.magmafusion.model.RapportQualite;
 import fr.insee.rmes.magmafusion.model.Rubrique;
-import fr.insee.rmes.magmafusion.queries.parameters.ConceptsRequestParametizer;
+import fr.insee.rmes.magmafusion.model.Theme;
 import fr.insee.rmes.magmafusion.queries.parameters.OperationsDocumentsRequestParametizer;
 import fr.insee.rmes.magmafusion.utils.*;
 import org.junit.jupiter.api.*;
@@ -22,11 +22,13 @@ import static org.mockito.Mockito.*;
 public class OperationsServiceImplTest {
     private OperationsServiceImpl service;
     private RequestProcessor requestProcessor;
+    private ConceptService conceptService;
 
     @BeforeEach
     void setUp() {
         requestProcessor = mock(RequestProcessor.class, RETURNS_DEEP_STUBS);
-        service = new OperationsServiceImpl("fr","en","http://bauhaus/",requestProcessor);
+        conceptService = mock(ConceptService.class);
+        service = new OperationsServiceImpl("fr","en","http://bauhaus/",requestProcessor,conceptService);
 
     }
 
@@ -311,7 +313,7 @@ public class OperationsServiceImplTest {
                     .thenReturn(List.of(doc1En));
             //Double thenReturn chaîné : le premier appel à findDocuments (pour "fr") retourne 2 documents, le second (pour "en") en retourne 1.
 
-            OperationsServiceImpl serviceWithDocs = new OperationsServiceImpl("fr", "en", "http://bauhaus/", mockProcessor);
+            OperationsServiceImpl serviceWithDocs = new OperationsServiceImpl("fr", "en", "http://bauhaus/", mockProcessor,conceptService);
 
             RapportQualiteDTO dto = createBasicDTO();
             RubriqueDTO rubriqueDTO = createRubriqueDTO("rubrique-rich", "RICH_TEXT");
@@ -370,7 +372,7 @@ public class OperationsServiceImplTest {
                     .result())
                     .thenReturn(List.of(docFr));
 
-            OperationsServiceImpl serviceWithDocs = new OperationsServiceImpl("fr", "en", "http://bauhaus/", mockProcessor);
+            OperationsServiceImpl serviceWithDocs = new OperationsServiceImpl("fr", "en", "http://bauhaus/", mockProcessor,conceptService);
 
             RapportQualiteDTO dto = createBasicDTO();
             RubriqueDTO rubriqueDTO = createRubriqueDTO("rubrique-rich", "RICH_TEXT")
@@ -724,15 +726,25 @@ public class OperationsServiceImplTest {
                             "http://bauhaus/codes/categorieSource/S", "type ID s1002", "type FR", "type EN", "http://bauhaus/concepts/theme/theme1s1002,http://bauhaus/concepts/theme/theme2s1002")
             );
 
-            ThemeDTO theme1s1002DTO = new ThemeDTO("http://bauhaus/concepts/theme/theme1s1002", "Label theme1 FR", "Label theme1 EN", "theme1 taxonomy");
-            ThemeDTO theme2s1002DTO = new ThemeDTO("http://bauhaus/concepts/theme/theme2s1002", "Label theme2 FR", "Label theme2 EN", "theme2 taxonomy");
+            Theme theme1 = new Theme();
+            theme1.setUri("http://bauhaus/concepts/theme/theme1s1002");
+            theme1.setLabel(List.of(
+                    new LocalisedContenu().langue("fr").contenu("Label theme1 FR"),
+                    new LocalisedContenu().langue("en").contenu("Label theme1 EN")
+            ));
 
-            when(requestProcessor.queryToFindThemes()
-                    .with(any(ConceptsRequestParametizer.class))
-                    .executeQuery()
-                    .singleResult(ThemeDTO.class)
-                    .result())
-                    .thenReturn(theme1s1002DTO, theme2s1002DTO);
+            Theme theme2 = new Theme();
+            theme2.setUri("http://bauhaus/concepts/theme/theme2s1002");
+            theme2.setLabel(List.of(
+                    new LocalisedContenu().langue("fr").contenu("Label theme2 FR"),
+                    new LocalisedContenu().langue("en").contenu("Label theme2 EN")
+            ));
+
+            List<String> expectedUris = List.of(
+                    "http://bauhaus/concepts/theme/theme1s1002",
+                    "http://bauhaus/concepts/theme/theme2s1002"
+            );
+            when(conceptService.getThemes(expectedUris)).thenReturn(List.of(theme1, theme2));
 
             var result = service.convertSeriesDTOsToSeriesForList(dtos);
 
