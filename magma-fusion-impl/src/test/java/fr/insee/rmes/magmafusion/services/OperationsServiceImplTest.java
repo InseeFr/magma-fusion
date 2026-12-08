@@ -761,7 +761,7 @@ public class OperationsServiceImplTest {
             String data = objectMapper.writeValueAsString(result);
             String expected = new String(
                     Objects.requireNonNull(getClass().getClassLoader()
-                                    .getResourceAsStream("services/full-dataset-expected.json"))
+                                    .getResourceAsStream("services/full-series-expected.json"))
                             .readAllBytes(),
                     StandardCharsets.UTF_8
             );
