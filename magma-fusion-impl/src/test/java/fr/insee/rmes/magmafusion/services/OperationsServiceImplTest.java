@@ -1,5 +1,7 @@
 package fr.insee.rmes.magmafusion.services;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.insee.rmes.magmafusion.api.requestprocessor.RequestProcessor;
 import fr.insee.rmes.magmafusion.model.LocalisedContenu;
 import fr.insee.rmes.magmafusion.model.RapportQualite;
@@ -7,11 +9,16 @@ import fr.insee.rmes.magmafusion.model.Rubrique;
 import fr.insee.rmes.magmafusion.model.Theme;
 import fr.insee.rmes.magmafusion.queries.parameters.OperationsDocumentsRequestParametizer;
 import fr.insee.rmes.magmafusion.utils.*;
+import org.json.JSONException;
 import org.junit.jupiter.api.*;
+import org.skyscreamer.jsonassert.JSONAssert;
 
+import java.io.IOException;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.tuple;
@@ -23,6 +30,7 @@ public class OperationsServiceImplTest {
     private OperationsServiceImpl service;
     private RequestProcessor requestProcessor;
     private ConceptService conceptService;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @BeforeEach
     void setUp() {
@@ -717,7 +725,7 @@ public class OperationsServiceImplTest {
         }
 
         @Test
-        void should_map_seriesId_uri_label_type_altlabel_for_each_dto() {
+        void should_map_seriesId_uri_label_type_altlabel_for_each_dto() throws IOException, JSONException {
             var dtos = List.of(
                     minimalSeriesForListDTO(),
                     new SeriesForListDTO(
@@ -748,39 +756,17 @@ public class OperationsServiceImplTest {
 
             var result = service.convertSeriesDTOsToSeriesForList(dtos);
 
-            assertAll(
-                    () -> assertEquals(2, result.size()),
-                    () -> assertEquals("s1001", result.getFirst().getSeriesId()),
-                    () -> assertEquals("http://id.insee.fr/operations/serie/s1001", result.getFirst().getUri()),
-                    () -> assertEquals("s1002", result.get(1).getSeriesId()),
-                    () -> assertEquals("http://id.insee.fr/operations/serie/s1002", result.get(1).getUri()),
-                    () -> assertEquals("Enquête 2 FR", result.get(1).getLabel().getFirst().getContenu()),
-                    () -> assertEquals("fr", result.get(1).getLabel().getFirst().getLangue()),
-                    () -> assertEquals("Survey 2 EN", result.get(1).getLabel().get(1).getContenu()),
-                    () -> assertEquals("en", result.get(1).getLabel().get(1).getLangue()),
-                    () -> assertEquals("type ID s1002", result.get(1).getType().getId()),
-                    () -> assertEquals(URI.create("http://bauhaus/codes/categorieSource/S"), result.get(1).getType().getUri()),
-                    () -> assertEquals("type FR", result.get(1).getType().getLabel().getFirst().getContenu()),
-                    () -> assertEquals("fr", result.get(1).getType().getLabel().getFirst().getLangue()),
-                    () -> assertEquals("type EN", result.get(1).getType().getLabel().get(1).getContenu()),
-                    () -> assertEquals("en", result.get(1).getType().getLabel().get(1).getLangue()),
-                    () -> assertEquals("AltLabel FR", result.get(1).getAltLabel().getFirst().getContenu()),
-                    () -> assertEquals("fr", result.get(1).getAltLabel().getFirst().getLangue()),
-                    () -> assertEquals("AltLabel EN", result.get(1).getAltLabel().get(1).getContenu()),
-                    () -> assertEquals("en", result.get(1).getAltLabel().get(1).getLangue()),
-                    () -> assertEquals("en", result.get(1).getAltLabel().get(1).getLangue()),
-                    () -> assertEquals(2, result.get(1).getTheme().size()),
-                    () -> assertEquals("http://bauhaus/concepts/theme/theme1s1002", result.get(1).getTheme().getFirst().getUri()),
-                    () -> assertEquals("Label theme1 FR", result.get(1).getTheme().getFirst().getLabel().getFirst().getContenu()),
-                    () -> assertEquals("fr", result.get(1).getTheme().getFirst().getLabel().getFirst().getLangue()),
-                    () -> assertEquals("Label theme1 EN", result.get(1).getTheme().getFirst().getLabel().get(1).getContenu()),
-                    () -> assertEquals("en", result.get(1).getTheme().getFirst().getLabel().get(1).getLangue()),
-                    () -> assertEquals("http://bauhaus/concepts/theme/theme2s1002", result.get(1).getTheme().get(1).getUri()),
-                    () -> assertEquals("Label theme2 FR", result.get(1).getTheme().get(1).getLabel().getFirst().getContenu()),
-                    () -> assertEquals("fr", result.get(1).getTheme().get(1).getLabel().getFirst().getLangue()),
-                    () -> assertEquals("Label theme2 EN", result.get(1).getTheme().get(1).getLabel().get(1).getContenu()),
-                    () -> assertEquals("en", result.get(1).getTheme().get(1).getLabel().get(1).getLangue())
+            assertNotNull(result, "Result should not be null");
+
+            String data = objectMapper.writeValueAsString(result);
+            String expected = new String(
+                    Objects.requireNonNull(getClass().getClassLoader()
+                                    .getResourceAsStream("services/full-dataset-expected.json"))
+                            .readAllBytes(),
+                    StandardCharsets.UTF_8
             );
+            JSONAssert.assertEquals(expected, data,true);
+
         }
 
         @Test
