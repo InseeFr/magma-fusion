@@ -9,13 +9,18 @@ public class QueryPathList {
     public static final String OPERATION_BY_CODE = "seriesOperations/getOperationByCode.ftlh";
     public static final String ALL_SERIES = "seriesOperations/getAllSeries.ftlh";
     public static final String INDICATOR_BY_ID = "seriesOperations/getIndicatorById.ftlh";
+    public static final String RAPPORT_QUALITE = "seriesOperations/getDocumentationTitleByIdSims.ftlh";
+    public static final String RUBRIQUES = "seriesOperations/getDocumentationRubricsByIdSims.ftlh";
+    public static final String DOCUMENTS = "seriesOperations/getDocumentsQueryByIdSimsIdRubric.ftlh";
+    public static final String DOCUMENT = "seriesOperations/getDocumentByUri.ftlh";
+    public static final String DOCUMENT_RUBRIC_CONCEPTS = "seriesOperations/getDocumentRubricConcepts.ftlh";
 
     public static final String ALL_DATASETS = "datasets/getListDatasets.ftlh";
     public static final String DATASET_BY_ID = "datasets/getDatasetById.ftlh";
     public static final String DATASET_TEMPORAL_RESOLUTION = "datasets/getDatasetByIdTemporalResolution.ftlh";
     public static final String DATASET_SPATIAL_RESOLUTION = "datasets/getDatasetByIdSpatialResolution.ftlh";
     public static final String DATASET_STATISTICAL = "datasets/getDatasetByIdStatisticalUnit.ftlh";
-    public static final String DATASET_THEMES = "datasets/getDatasetByIdTheme.ftlh";
+
     public static final String DATASET_A_ETE_GENERE_PAR = "datasets/getDatasetByIdAEteGenerePar.ftlh";
     public static final String DISTRIBUTIONS_BY_DATASET_ID = "datasets/getDistributionsById.ftlh";
 
@@ -23,6 +28,8 @@ public class QueryPathList {
     public static final String CONCEPT = "concepts/getConceptByCode.ftlh";
     public static final String CONCEPTS = "concepts/getConceptsByLabelOrCollection.ftlh";
     public static final String NEARBY_CONCEPTS = "concepts/getLinkedConceptsQuery.ftlh";
+    public static final String THEMES = "concepts/getTheme.ftlh";
+
     public static final String INTITULES_ALTERNATIFS = "concepts/getConceptIntitulesAlternatifs.ftlh";
     public static final String TERRITOIRE = "geographie/getTerritoireByCodeDateNomCommune.ftlh";
     public static final String COMMUNE_CANTONS = "geographie/getCommuneCantonsByCodeDate.ftlh";
@@ -38,11 +45,7 @@ public class QueryPathList {
     public static final String PAYS_PRECEDENTS = "geographie/getPaysPrecedents.ftlh";
     public static final String PAYS_SUIVANTS = "geographie/getPaysSuivants.ftlh";
     public static final String TERRITOIRES_LIES = "geographie/getTerritoiresLies.ftlh";
-    public static final String RAPPORT_QUALITE = "operations/getDocumentationTitleByIdSimsQuery.ftlh";
-    public static final String RUBRIQUES = "operations/getDocumentationRubricsByIdSimsQuery.ftlh";
-    public static final String DOCUMENTS = "operations/getDocumentsQueryByIdSimsIdRubric.ftlh";
-    public static final String DOCUMENT = "operations/getDocumentByUriQuery.ftlh";
-    public static final String DOCUMENT_RUBRIC_CONCEPTS = "operations/getDocumentRubricConceptsQuery.ftlh";
+
     public static final String NOMENCLATURE = "classifications/getClassification.ftlh";
     public static final String NOMENCLATURE_NIVEAUX = "classifications/getLevelsClassification.ftlh";
     public static final String NOMENCLATURE_BY_CODE = "classifications/getClassificationByCode.ftlh";

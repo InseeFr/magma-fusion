@@ -224,12 +224,30 @@
   },
   "theme": [
     {
-      "uri": "http://theme/theme1",
-      "label": []
+      "uri": "http://uri/theme1",
+      "label": [
+        {
+          "contenu": "Label theme1 FR",
+          "langue": "fr"
+        },
+        {
+          "contenu": "Label theme1 EN",
+          "langue": "en"
+        }
+      ]
     },
     {
-      "uri": "http://theme/theme2",
-      "label": []
+      "uri": "http://uri/theme2",
+      "label": [
+        {
+          "contenu": "Label theme2 FR",
+          "langue": "fr"
+        },
+        {
+          "contenu": "Label theme2 EN",
+          "langue": "en"
+        }
+      ]
     }
   ]
 }
