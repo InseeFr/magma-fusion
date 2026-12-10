@@ -49,6 +49,7 @@ public class OperationsServiceImpl implements OperationsService {
     @Override
     public Serie convertSeriesDTOToSerieById(SeriesDTO dto) {
         Serie serieById = new Serie();
+        serieById.theme(null);
         try {
             serieById.setSeriesId(dto.seriesId());
             serieById.setUri(dto.uri());
@@ -118,6 +119,12 @@ public class OperationsServiceImpl implements OperationsService {
         serieById.setOrganismesResponsables(parseIdUriLabelList(dto.publishers()));
         serieById.setPartenaires(parseIdUriLabelList(dto.contributors()));
         serieById.setServicesCollecteurs(parseIdUriLabelList(dto.dataCollectors()));
+
+        if (StringUtils.hasText(dto.themes())) {
+            List<String> urisThemes = List.of(dto.themes().split(","));
+            List<Theme> themesList = conceptService.getThemes(urisThemes);
+            serieById.setTheme(themesList);
+        }
 
             return serieById;
         } catch (Exception e) {

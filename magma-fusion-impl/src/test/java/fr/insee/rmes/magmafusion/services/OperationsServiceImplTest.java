@@ -1,6 +1,5 @@
 package fr.insee.rmes.magmafusion.services;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.insee.rmes.magmafusion.api.requestprocessor.RequestProcessor;
 import fr.insee.rmes.magmafusion.model.LocalisedContenu;
@@ -578,7 +577,7 @@ public class OperationsServiceImplTest {
                     "   ", null, null, null,
                     null, null, null, null,
                     null, null, null, null, null, null, null, null,
-                    null, null, null, null, null, null, null, null
+                    null, null, null, null, null, null, null, null,null
             );
             assertNull(service.convertSeriesDTOToSerieById(dto).getType());
         }
@@ -1157,7 +1156,8 @@ public class OperationsServiceImplTest {
                 "drees$http://id.insee.fr/organisations/drees$DREES$DREES",
                 "dares$http://id.insee.fr/organisations/dares$DARES$DARES",
                 "dataCollectorId1$dataCollector1$dataCollector1LabelLg1$dataCollector1LabelLg2|dataCollectorId2$dataCollector2$dataCollector2LabelLg1$dataCollector2LabelLg2",
-        "Publiée"
+        "Publiée",
+                "http://bauhaus/concepts/theme/theme1,http://bauhaus/concepts/theme/theme2"
         );
     }
 
@@ -1176,7 +1176,7 @@ public class OperationsServiceImplTest {
                 null, null, null, null,
                 null, null, null, null,
                 null, null, null, null, null, null, null, null,
-                null, null, null, null, null, null, null,null
+                null, null, null, null, null, null, null,null,null
         );
     }
 

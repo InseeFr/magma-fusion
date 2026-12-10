@@ -36,6 +36,7 @@ public record SeriesDTO(
         String publishers,
         String contributors,
         String dataCollectors,
-        String validationState
+        String validationState,
+        String themes
 ) {
 }
