@@ -49,7 +49,6 @@ public class OperationsServiceImpl implements OperationsService {
     @Override
     public Serie convertSeriesDTOToSerieById(SeriesDTO dto) {
         Serie serieById = new Serie();
-        serieById.theme(null);
         try {
             serieById.setSeriesId(dto.seriesId());
             serieById.setUri(dto.uri());
@@ -124,6 +123,8 @@ public class OperationsServiceImpl implements OperationsService {
             List<String> urisThemes = List.of(dto.themes().split(","));
             List<Theme> themesList = conceptService.getThemes(urisThemes);
             serieById.setTheme(themesList);
+        }else{
+            serieById.setTheme(null);
         }
 
             return serieById;
@@ -186,7 +187,6 @@ public class OperationsServiceImpl implements OperationsService {
 
     private SeriesForList convertSeriesDTOToSeriesItem(SeriesForListDTO dto) {
         SeriesForList serieById = new SeriesForList();
-        serieById.theme(null);
         try {
             serieById.setSeriesId(dto.seriesId());
             serieById.setUri(dto.uri());
@@ -214,6 +214,8 @@ public class OperationsServiceImpl implements OperationsService {
                 List<String> urisThemes = List.of(dto.themes().split(","));
                 List<Theme> themesList = conceptService.getThemes(urisThemes);
                 serieById.setTheme(themesList);
+            }else{
+                serieById.setTheme(null);
             }
             return serieById;
         } catch (Exception e){
