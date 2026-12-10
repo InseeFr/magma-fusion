@@ -12,6 +12,7 @@ import org.springframework.util.StringUtils;
 
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
@@ -119,20 +120,30 @@ public class OperationsServiceImpl implements OperationsService {
         serieById.setPartenaires(parseIdUriLabelList(dto.contributors()));
         serieById.setServicesCollecteurs(parseIdUriLabelList(dto.dataCollectors()));
 
-        if (StringUtils.hasText(dto.themes())) {
-            List<String> urisThemes = List.of(dto.themes().split(","));
-            List<Theme> themesList = conceptService.getThemes(urisThemes);
-            serieById.setTheme(themesList);
-        }else{
-            serieById.setTheme(null);
-        }
+        addThemes(dto, serieById);
 
-            return serieById;
+        return serieById;
         } catch (Exception e) {
             log.error("Unexpected error while processing SeriesDTO id: {} ", dto.seriesId(), e);
             throw  e;
         }
     }
+
+    private List<Theme> resolveThemes(String themesCsv) {
+        if (StringUtils.hasText(themesCsv)) {
+            List<String> urisThemes = Arrays.asList(themesCsv.split(","));
+            return conceptService.getThemes(urisThemes);
+        }
+        return null;
+    }
+    private void addThemes(SeriesDTO dto, Serie serieById) {
+        serieById.setTheme(resolveThemes(dto.themes()));
+    }
+
+    private void addThemes(SeriesForListDTO dto, SeriesForList serieById) {
+        serieById.setTheme(resolveThemes(dto.themes()));
+    }
+
 
     @Override
     public Operation convertOperationDTOToOperation(OperationDTO dto) {
@@ -210,13 +221,7 @@ public class OperationsServiceImpl implements OperationsService {
                         lg1,lg2));
                 serieById.setType(type);
             }
-            if (StringUtils.hasText(dto.themes())) {
-                List<String> urisThemes = List.of(dto.themes().split(","));
-                List<Theme> themesList = conceptService.getThemes(urisThemes);
-                serieById.setTheme(themesList);
-            }else{
-                serieById.setTheme(null);
-            }
+            addThemes(dto,serieById);
             return serieById;
         } catch (Exception e){
             log.error("Unexpected error while converting series DTO id: {} for list", dto.seriesId(), e);
