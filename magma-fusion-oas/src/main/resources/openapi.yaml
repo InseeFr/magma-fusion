@@ -6855,6 +6855,13 @@ components:
             langue: 'fr'
           - contenu: 'CIS'
             langue: 'en'
+        theme:
+          - uri: 'http://bauhaus/concepts/theme/ent3'
+            label:
+              - contenu: 'Mondialisation, compétitivité et innovation'
+                langue: 'fr'
+              - contenu: 'Globalization, competitivity and innovation'
+                langue: 'en'
         resume:
           - contenu: '<p>L''enquête Capacité à innover et stratégie (CIS) permet d’une part, de mesurer le poids économique de ...'
             langue: 'fr'
@@ -9057,6 +9064,10 @@ components:
           type: array
           items:
             $ref: 'langue-contenu.schema.json'
+        theme:
+          type: array
+          items:
+            $ref: '#/components/schemas/Theme'
         millesime:
           type: string
         resume:
