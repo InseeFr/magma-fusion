@@ -44,14 +44,14 @@ public class OperationsEndpoints implements OperationsApi {
     }
 
     @Override
-    public ResponseEntity<List<SeriesForList>> getAllSeries(String dateMiseAJour, String type) {
+    public ResponseEntity<List<SeriesForList>> getAllSeries(String dateMiseAJour, String type, String groupe) {
         String date = dateMiseAJour != null ? dateMiseAJour : "none";
         List<SeriesForListDTO> dtos = requestProcessor.queryToFindAllSeries()
-                .with(new SeriesOperationsRequestParametizer(null, null, date, type))
+                .with(new SeriesOperationsRequestParametizer(null, null, date, type, groupe))
                 .executeQuery()
                 .listResult(SeriesForListDTO.class)
                 .result();
-        if (dtos == null) {
+        if (dtos.size() == 0) {
             return ResponseEntity.notFound().build();
         }
         List<SeriesForList> series = seriesOperationsService.convertSeriesDTOsToSeriesForList(dtos);
