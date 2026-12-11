@@ -10,6 +10,7 @@ SELECT ?seriesId  ?uri
 ?created ?modified
 ?creators ?publishers ?contributors ?dataCollectors
 ?validationState
+?themes
 WHERE {
 	BIND('${idSeries}' AS ?seriesId)
 	# NB: pour l'instant, les variables de langue ne sont pas reportées dans les sous-requêtes
@@ -174,6 +175,15 @@ WHERE {
 		}
 		GROUP BY ?uri
 	}
+
+    # Theme
+    OPTIONAL {
+        SELECT ?uri (GROUP_CONCAT(DISTINCT STR(?theme); separator=",") AS ?themes)
+        WHERE {
+            ?uri dcterms:subject ?theme
+        }
+        GROUP BY ?uri
+    }
 
 	# Statut
 	OPTIONAL {?uri insee:validationState ?validationState}

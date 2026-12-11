@@ -1,6 +1,5 @@
 package fr.insee.rmes.magmafusion.services;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.insee.rmes.magmafusion.api.requestprocessor.RequestProcessor;
 import fr.insee.rmes.magmafusion.model.LocalisedContenu;
@@ -8,10 +7,13 @@ import fr.insee.rmes.magmafusion.model.RapportQualite;
 import fr.insee.rmes.magmafusion.model.Rubrique;
 import fr.insee.rmes.magmafusion.model.Theme;
 import fr.insee.rmes.magmafusion.queries.parameters.OperationsDocumentsRequestParametizer;
+import fr.insee.rmes.magmafusion.services.config.JacksonConfig;
 import fr.insee.rmes.magmafusion.utils.*;
 import org.json.JSONException;
 import org.junit.jupiter.api.*;
 import org.skyscreamer.jsonassert.JSONAssert;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 
 import java.io.IOException;
 import java.net.URI;
@@ -26,11 +28,11 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
-public class OperationsServiceImplTest {
+class OperationsServiceImplTest {
     private OperationsServiceImpl service;
     private RequestProcessor requestProcessor;
     private ConceptService conceptService;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper = new JacksonConfig().objectMapper();
 
     @BeforeEach
     void setUp() {
@@ -493,6 +495,42 @@ public class OperationsServiceImplTest {
     class getSerieById {
 
         @Test
+        void should_map_all_fields_when_convertSeriesDTO() throws IOException, JSONException {
+
+            Theme theme1 = new Theme();
+            theme1.setUri("http://bauhaus/concepts/theme/theme1");
+            theme1.setLabel(List.of(
+                    new LocalisedContenu().langue("fr").contenu("Label theme1 FR"),
+                    new LocalisedContenu().langue("en").contenu("Label theme1 EN")
+            ));
+
+            Theme theme2 = new Theme();
+            theme2.setUri("http://bauhaus/concepts/theme/theme2");
+            theme2.setLabel(List.of(
+                    new LocalisedContenu().langue("fr").contenu("Label theme2 FR"),
+                    new LocalisedContenu().langue("en").contenu("Label theme2 EN")
+            ));
+
+            List<String> expectedUris = List.of(
+                    "http://bauhaus/concepts/theme/theme1",
+                    "http://bauhaus/concepts/theme/theme2"
+            );
+            when(conceptService.getThemes(expectedUris)).thenReturn(List.of(theme1, theme2));
+
+            var result = service.convertSeriesDTOToSerieById(fullSeriesDTO());
+            assertNotNull(result, "Result should not be null");
+
+            String data = objectMapper.writeValueAsString(result);
+            String expected = new String(
+                    Objects.requireNonNull(getClass().getClassLoader()
+                                    .getResourceAsStream("services/full-serieId-expected.json"))
+                            .readAllBytes(),
+                    StandardCharsets.UTF_8
+            );
+            JSONAssert.assertEquals(expected, data,true);
+        }
+
+        @Test
         void should_map_identifiers_and_dates_when_convertSeriesDTO() {
             var result = service.convertSeriesDTOToSerieById(fullSeriesDTO());
 
@@ -578,7 +616,7 @@ public class OperationsServiceImplTest {
                     "   ", null, null, null,
                     null, null, null, null,
                     null, null, null, null, null, null, null, null,
-                    null, null, null, null, null, null, null, null
+                    null, null, null, null, null, null, null, null,null
             );
             assertNull(service.convertSeriesDTOToSerieById(dto).getType());
         }
@@ -1157,7 +1195,8 @@ public class OperationsServiceImplTest {
                 "drees$http://id.insee.fr/organisations/drees$DREES$DREES",
                 "dares$http://id.insee.fr/organisations/dares$DARES$DARES",
                 "dataCollectorId1$dataCollector1$dataCollector1LabelLg1$dataCollector1LabelLg2|dataCollectorId2$dataCollector2$dataCollector2LabelLg1$dataCollector2LabelLg2",
-        "Publiée"
+        "Publiée",
+                "http://bauhaus/concepts/theme/theme1,http://bauhaus/concepts/theme/theme2"
         );
     }
 
@@ -1176,7 +1215,7 @@ public class OperationsServiceImplTest {
                 null, null, null, null,
                 null, null, null, null,
                 null, null, null, null, null, null, null, null,
-                null, null, null, null, null, null, null,null
+                null, null, null, null, null, null, null,null,null
         );
     }
 
