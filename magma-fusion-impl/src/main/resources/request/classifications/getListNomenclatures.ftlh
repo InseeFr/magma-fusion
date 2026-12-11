@@ -2,14 +2,18 @@ SELECT DISTINCT ?classification ?id ?prefLabelLg1 ?prefLabelLg2
 WHERE {
 	BIND('${LG1}' AS ?lg1)
 	BIND('${LG2}' AS ?lg2)
+	BIND('${BASE_URI}' AS ?baseUri)
+
 	?classification a skos:ConceptScheme ; xkos:levels/rdf:rest*/rdf:first ?level .
-	BIND(REPLACE(STR(?classification), '^http://id.insee.fr/codes/([^/]+).*$','$1' ) AS ?id)
+	BIND(REPLACE(STR(?classification), CONCAT('^', STR(?baseUri), '/codes/([^/]+).*$'),'$1' ) AS ?id)
+
 	?classification dcterms:issued ?issued
 	{
 		SELECT ?id (MAX(?issued) AS ?maxIssued)
 		WHERE {
+		    BIND('${BASE_URI}' AS ?baseUri)
 			?classification a skos:ConceptScheme ; xkos:levels/rdf:rest*/rdf:first ?level .
-			BIND(REPLACE(STR(?classification), '^http://id.insee.fr/codes/([^/]+).*$','$1' ) AS ?id)
+			BIND(REPLACE(STR(?classification), CONCAT('^', STR(?baseUri),'/codes/([^/]+).*$'),'$1' ) AS ?id)
 			?classification dcterms:issued ?issued
 		}
 		GROUP BY ?id

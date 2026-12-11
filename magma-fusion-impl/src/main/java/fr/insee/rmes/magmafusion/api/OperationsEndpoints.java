@@ -1,11 +1,7 @@
 package fr.insee.rmes.magmafusion.api;
 
 import fr.insee.rmes.magmafusion.api.requestprocessor.RequestProcessor;
-import fr.insee.rmes.magmafusion.model.Document;
-import fr.insee.rmes.magmafusion.model.Indicateur;
-import fr.insee.rmes.magmafusion.model.Operation;
-import fr.insee.rmes.magmafusion.model.RapportQualite;
-import fr.insee.rmes.magmafusion.model.Serie;
+import fr.insee.rmes.magmafusion.model.*;
 import fr.insee.rmes.magmafusion.queries.parameters.IndicateurRequestParametizer;
 import fr.insee.rmes.magmafusion.queries.parameters.OperationRequestParametizer;
 import fr.insee.rmes.magmafusion.queries.parameters.OperationRubriquesRequestParametizer;
@@ -28,13 +24,13 @@ public class OperationsEndpoints implements OperationsApi {
     private final String linksBaseUri;
 
     public OperationsEndpoints(RequestProcessor requestProcessor, OperationsService seriesOperationsService,
-                               @Value("${fr.insee.rmes.magmafusion.gestion.baseURI:http://id.insee.fr/}") String baseUri,
+                               @Value("${fr.insee.rmes.magmafusion.baseURI:http://id.insee.fr}") String baseUri,
                                @Value("${fr.insee.rmes.magmafusion.documents.baseURI}") String documentsPath,
                                @Value("${fr.insee.rmes.magmafusion.links.baseURI}") String linksPath) {
         this.requestProcessor = requestProcessor;
         this.seriesOperationsService = seriesOperationsService;
-        this.documentsBaseUri = baseUri + documentsPath + "/";
-        this.linksBaseUri = baseUri + linksPath + "/";
+        this.documentsBaseUri = baseUri + "/" + documentsPath + "/";
+        this.linksBaseUri = baseUri + "/" + linksPath + "/";
     }
 
     @Override
@@ -48,17 +44,17 @@ public class OperationsEndpoints implements OperationsApi {
     }
 
     @Override
-    public ResponseEntity<List<Serie>> getAllSeries(String dateMiseAJour) {
+    public ResponseEntity<List<SeriesForList>> getAllSeries(String dateMiseAJour, String type) {
         String date = dateMiseAJour != null ? dateMiseAJour : "none";
-        List<SeriesDTO> dtos = requestProcessor.queryToFindAllSeries()
-                .with(new SeriesOperationsRequestParametizer(null, null, date))
+        List<SeriesForListDTO> dtos = requestProcessor.queryToFindAllSeries()
+                .with(new SeriesOperationsRequestParametizer(null, null, date, type))
                 .executeQuery()
-                .listResult(SeriesDTO.class)
+                .listResult(SeriesForListDTO.class)
                 .result();
         if (dtos == null) {
             return ResponseEntity.notFound().build();
         }
-        List<Serie> series = seriesOperationsService.convertSeriesDTOsToSeries(dtos);
+        List<SeriesForList> series = seriesOperationsService.convertSeriesDTOsToSeriesForList(dtos);
         return ResponseEntity.ok(series);
     }
 
@@ -116,11 +112,8 @@ public class OperationsEndpoints implements OperationsApi {
             return ResponseEntity.notFound().build();
         }
 
-        String LG1_CL = "http://id.insee.fr/codes/langue/fr";
-        String LG2_CL = "http://id.insee.fr/codes/langue/en";
-
         List<RubriqueDTO> rubriqueList = requestProcessor.queryToFindRubriques()
-                .with(new OperationRubriquesRequestParametizer(rapportQualiteDTO.id(), LG1_CL, LG2_CL))
+                .with(new OperationRubriquesRequestParametizer(rapportQualiteDTO.id()))
                 .executeQuery()
                 .listResult(RubriqueDTO.class)
                 .result();

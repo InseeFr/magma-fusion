@@ -6,16 +6,17 @@ import fr.insee.rmes.magmafusion.queries.parameters.DocumentRequestParametizer;
 import fr.insee.rmes.magmafusion.queries.parameters.OperationsDocumentsRequestParametizer;
 import fr.insee.rmes.magmafusion.utils.*;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.util.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 import java.net.URI;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 
-import static fr.insee.rmes.magmafusion.utils.LocatingFieldsConverter.*;
+import static fr.insee.rmes.magmafusion.utils.LocatingFieldsConverter.buildLocalisedLabels;
 
 @Slf4j
 @Service
@@ -28,17 +29,20 @@ public class OperationsServiceImpl implements OperationsService {
     private final String lg2;
     private final String collectionDocumentsConcept;
     private final RequestProcessor requestProcessor;
+    private final ConceptService conceptService;
 
     public OperationsServiceImpl(
             @Value("${fr.insee.rmes.magmafusion.lg1}") String lg1,
             @Value("${fr.insee.rmes.magmafusion.lg2}") String lg2,
-            @Value("${fr.insee.rmes.magmafusion.gestion.baseURI:http://id.insee.fr/}") String baseUri,
-            RequestProcessor requestProcessor
+            @Value("${fr.insee.rmes.magmafusion.baseURI:http://id.insee.fr}") String baseUri,
+            RequestProcessor requestProcessor,
+            ConceptService conceptService
     ) {
         this.lg1 = lg1;
         this.lg2 = lg2;
-        this.collectionDocumentsConcept = baseUri + COLLECTION_DOCUMENTS_CONCEPT_PATH;
+        this.collectionDocumentsConcept = baseUri + "/" + COLLECTION_DOCUMENTS_CONCEPT_PATH;
         this.requestProcessor = requestProcessor;
+        this.conceptService = conceptService;
     }
 
 
@@ -48,7 +52,7 @@ public class OperationsServiceImpl implements OperationsService {
         Serie serieById = new Serie();
         try {
             serieById.setSeriesId(dto.seriesId());
-            serieById.setUri(dto.series());
+            serieById.setUri(dto.uri());
             serieById.setDateCreation(dto.created() != null ? dto.created() : null);
             serieById.setDateMiseAJour(dto.modified() != null ? dto.modified() : null);
             serieById.setStatutValidation(dto.validationState());
@@ -116,12 +120,30 @@ public class OperationsServiceImpl implements OperationsService {
         serieById.setPartenaires(parseIdUriLabelList(dto.contributors()));
         serieById.setServicesCollecteurs(parseIdUriLabelList(dto.dataCollectors()));
 
-            return serieById;
+        addThemes(dto, serieById);
+
+        return serieById;
         } catch (Exception e) {
             log.error("Unexpected error while processing SeriesDTO id: {} ", dto.seriesId(), e);
             throw  e;
         }
     }
+
+    private List<Theme> resolveThemes(String themesCsv) {
+        if (StringUtils.hasText(themesCsv)) {
+            List<String> urisThemes = Arrays.asList(themesCsv.split(","));
+            return conceptService.getThemes(urisThemes);
+        }
+        return null;
+    }
+    private void addThemes(SeriesDTO dto, Serie serieById) {
+        serieById.setTheme(resolveThemes(dto.themes()));
+    }
+
+    private void addThemes(SeriesForListDTO dto, SeriesForList serieById) {
+        serieById.setTheme(resolveThemes(dto.themes()));
+    }
+
 
     @Override
     public Operation convertOperationDTOToOperation(OperationDTO dto) {
@@ -170,32 +192,36 @@ public class OperationsServiceImpl implements OperationsService {
     }
 
     @Override
-    public List<Serie> convertSeriesDTOsToSeries(List<SeriesDTO> dtos) {
+    public List<SeriesForList> convertSeriesDTOsToSeriesForList(List<SeriesForListDTO> dtos) {
         return dtos.stream().map(this::convertSeriesDTOToSeriesItem).toList();
     }
 
-    private Serie convertSeriesDTOToSeriesItem(SeriesDTO dto) {
-        Serie serieById = new Serie();
+    private SeriesForList convertSeriesDTOToSeriesItem(SeriesForListDTO dto) {
+        SeriesForList serieById = new SeriesForList();
         try {
-            serieById.setOperations(null);
-            serieById.setAltLabel(null);
-            serieById.setDateCreation(null);
-            serieById.setResume(null);
-            serieById.setNoteHistorique(null);
-            serieById.setSeriesPrecedentes(null);
-            serieById.setSeriesSuivantes(null);
-            serieById.setSeriesLiees(null);
-            serieById.setIndicateurs(null);
-            serieById.setProprietaires(null);
-            serieById.setOrganismesResponsables(null);
-            serieById.setPartenaires(null);
-            serieById.setServicesCollecteurs(null);
             serieById.setSeriesId(dto.seriesId());
-            serieById.setUri(dto.series());
+            serieById.setUri(dto.uri());
             serieById.setLabel(buildLocalisedLabels(
                     dto.seriesLabelLg1(),
                     dto.seriesLabelLg2(),
-                    lg1,lg2));
+                    lg1,lg2
+            ));
+            serieById.setAltLabel(buildLocalisedLabels(
+                    dto.seriesAltLabelLg1(),
+                    dto.seriesAltLabelLg2(),
+                    lg1,lg2
+            ));
+            if (StringUtils.hasText(dto.type())) {
+                IdUriLabel type = new IdUriLabel();
+                type.setId(dto.typeID());
+                type.setUri(URI.create(dto.type()));
+                type.setLabel(buildLocalisedLabels(
+                        dto.typeLabelLg1(),
+                        dto.typeLabelLg2(),
+                        lg1,lg2));
+                serieById.setType(type);
+            }
+            addThemes(dto,serieById);
             return serieById;
         } catch (Exception e){
             log.error("Unexpected error while converting series DTO id: {} for list", dto.seriesId(), e);
@@ -203,6 +229,7 @@ public class OperationsServiceImpl implements OperationsService {
         }
 
     }
+
 
     private IdUriLabel parseFamille(String raw) {
         if (raw == null || raw.isBlank()) {
@@ -297,7 +324,6 @@ public class OperationsServiceImpl implements OperationsService {
         if (raw == null || raw.isBlank()) {
             return null;
         }
-
         for (String item : raw.split("\\|")) {
             IdUriLabel ref = parseIdUriLabelItem(item);
             if (ref != null) {
@@ -487,6 +513,7 @@ public class OperationsServiceImpl implements OperationsService {
                 log.warn("type of rubrique unknown or null : {}", rubriqueDTO.type());
                 break;
         }
+
         return rubrique;
     }
 

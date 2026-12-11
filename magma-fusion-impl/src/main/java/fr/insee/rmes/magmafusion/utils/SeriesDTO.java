@@ -4,7 +4,7 @@ import java.time.LocalDate;
 
 public record SeriesDTO(
         String seriesId,
-        String series,
+        String uri,
         String seriesLabelLg1,
         String seriesLabelLg2,
         String seriesAltLabelLg1,
@@ -36,6 +36,7 @@ public record SeriesDTO(
         String publishers,
         String contributors,
         String dataCollectors,
-        String validationState
+        String validationState,
+        String themes
 ) {
 }

@@ -11,8 +11,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.server.servlet.context.ServletComponentScan;
 import org.springframework.context.annotation.Bean;
 
-import java.io.IOException;
-import java.net.URISyntaxException;
 import java.util.Locale;
 
 @org.springframework.context.annotation.Configuration
@@ -34,7 +32,9 @@ public class MagmaConfig {
             @Value("${fr.insee.rmes.magmafusion.ontologies.baseURI:ontologies/insee/base}") String ontologiesGraph,
             @Value("${fr.insee.rmes.magmafusion.operations.graph:operations}") String seriesOperationsGraph,
             @Value("${fr.insee.rmes.magmafusion.lg1:fr}") String lg1,
-            @Value("${fr.insee.rmes.magmafusion.lg2:en}") String lg2) throws URISyntaxException, IOException, TemplateModelException {
+            @Value("${fr.insee.rmes.magmafusion.lg2:en}") String lg2,
+            @Value("${fr.insee.rmes.magmafusion.baseURI:http://id.insee.fr}") String baseUri)
+            throws TemplateModelException {
         var configuration = new Configuration(Configuration.DEFAULT_INCOMPATIBLE_IMPROVEMENTS);
         // Charge les templates depuis le classpath (dans src/main/resources/request)
         ClassTemplateLoader classTemplateLoader = new ClassTemplateLoader(MagmaConfig.class, "/request");
@@ -64,6 +64,9 @@ public class MagmaConfig {
         configuration.setSharedVariable("OPERATIONS_SERIES_GRAPH", baseGraph + seriesOperationsGraph);
         configuration.setSharedVariable("LG1", lg1);
         configuration.setSharedVariable("LG2", lg2);
+        configuration.setSharedVariable("BASE_URI", baseUri);
+        configuration.setSharedVariable("LG1_CL", baseUri + "/codes/langue/" + lg1);
+        configuration.setSharedVariable("LG2_CL", baseUri + "/codes/langue/" + lg2);
 
         return configuration;
     }
