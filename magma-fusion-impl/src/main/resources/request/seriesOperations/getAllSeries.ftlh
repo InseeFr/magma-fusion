@@ -1,6 +1,7 @@
 SELECT ?uri ?seriesId ?seriesLabelLg1 ?seriesLabelLg2 ?seriesAltLabelLg1 ?seriesAltLabelLg2
-    ?type ?typeID ?typeLabelLg1 ?typeLabelLg2 ?seriesMemberOf
+    ?type ?typeID ?typeLabelLg1 ?typeLabelLg2
     (GROUP_CONCAT(DISTINCT STR(?theme); separator=",") AS ?themes)
+    (GROUP_CONCAT(DISTINCT STR(?seriesMemberOf); separator=",") AS ?seriesMemberOf)
 
 WHERE {
 	BIND('${LG1}' AS ?lg1)
@@ -60,5 +61,5 @@ WHERE {
 }
 
 GROUP BY ?uri ?seriesId ?seriesLabelLg1 ?seriesLabelLg2 ?seriesAltLabelLg1 ?seriesAltLabelLg2
-         ?type ?typeID ?typeLabelLg1 ?typeLabelLg2 ?seriesMemberOf
+         ?type ?typeID ?typeLabelLg1 ?typeLabelLg2
 ORDER BY ?seriesId
