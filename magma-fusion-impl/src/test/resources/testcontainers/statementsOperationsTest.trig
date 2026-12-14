@@ -180,13 +180,23 @@
 
    <http://bauhaus/operations/groupe/g1>
        a rdf:Bag ;
-       dc:creator <http://bauhaus/organisations/idOrganisationProprietaireGroupeTest> ;
+       dc:creator <http://bauhaus/organisations/idOrganisationProprietaireGroupeG1Test> ;
        dcterms:created "2020-01-12"^^xsd:date ;
        dcterms:identifier "g1" ;
        dcterms:modified "2022-01-10"^^xsd:date ;
        dcterms:title "Title g1"@en, "Titre g1"@fr ;
        insee:validationState "Unpublished" ;
        rdfs:member <http://bauhaus/operations/serie/idSeriePrincipaleTest> .
+
+   <http://bauhaus/operations/groupe/g2>
+          a rdf:Bag ;
+          dc:creator <http://bauhaus/organisations/idOrganisationProprietaireGroupeG2Test> ;
+          dcterms:created "2020-01-22"^^xsd:date ;
+          dcterms:identifier "g2" ;
+          dcterms:modified "2022-01-20"^^xsd:date ;
+          dcterms:title "Title g2"@en, "Titre g2"@fr ;
+          insee:validationState "Unpublished" ;
+          rdfs:member <http://bauhaus/operations/serie/idSeriePrincipaleTest> .
 
 }
 
@@ -422,11 +432,16 @@
         dcterms:identifier "orgaRapportTestId" ;
         skos:prefLabel "Organisation Rapport Test fr"@fr ;
         skos:prefLabel "Report Test Organisation en"@en .
-    <http://bauhaus/organisations/idOrganisationProprietaireGroupeTest>
+    <http://bauhaus/organisations/idOrganisationProprietaireGroupeG1Test>
         rdf:type org:Organization ;
-        dcterms:identifier "idOrganisationProprietaireGroupeTest" ;
+        dcterms:identifier "idOrganisationProprietaireGroupeG1Test" ;
         skos:prefLabel "Organisation Groupe g1 Test FR"@fr ;
         skos:prefLabel "Group g1 organization EN"@en .
+    <http://bauhaus/organisations/idOrganisationProprietaireGroupeG2Test>
+            rdf:type org:Organization ;
+            dcterms:identifier "idOrganisationProprietaireGroupeG2Test" ;
+            skos:prefLabel "Organisation Groupe g2 Test FR"@fr ;
+            skos:prefLabel "Group g2 organization EN"@en .
 }
 
 <http://rdf.insee.fr/graphes/codes> {

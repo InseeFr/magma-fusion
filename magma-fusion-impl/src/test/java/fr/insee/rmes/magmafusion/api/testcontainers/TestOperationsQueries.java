@@ -155,10 +155,22 @@ class TestOperationsQueries extends TestsIntegration {
         }
 
         @Test
-        @DisplayName("When getAllSeries (/operations/series end-point) with groupe g1, returns 1 filtered series")
+        @DisplayName("When getAllSeries (/operations/series end-point) with groupe g1, returns 1 filtered series : idSeriePrincipaleTest")
         void should_return_filtered_series_when_getAllSeries_with_groupeFilter_g1() {
             restTestClient.get()
                     .uri("/operations/series?groupe={groupe}", "g1")
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .jsonPath("$.length()").isEqualTo(1)
+                    .jsonPath("$[0].seriesId").isEqualTo("idSeriePrincipaleTest");
+        }
+
+        @Test
+        @DisplayName("When getAllSeries (/operations/series end-point) with groupe g2, returns the same series as for group g1 : idSeriePrincipaleTest")
+        void should_return_filtered_series_when_getAllSeries_with_groupeFilter_g2() {
+            restTestClient.get()
+                    .uri("/operations/series?groupe={groupe}", "g2")
                     .exchange()
                     .expectStatus().isOk()
                     .expectBody()
