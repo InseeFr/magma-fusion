@@ -51,7 +51,7 @@ public class OperationsEndpoints implements OperationsApi {
                 .executeQuery()
                 .listResult(SeriesForListDTO.class)
                 .result();
-        if (dtos.size() == 0) {
+        if (dtos.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
         List<SeriesForList> series = seriesOperationsService.convertSeriesDTOsToSeriesForList(dtos);
