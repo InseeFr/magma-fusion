@@ -9,6 +9,21 @@
     {"langue": "fr", "contenu": "AltLabel Série fr"},
     {"langue": "en", "contenu": "Series AltLabel en"}
   ],
+  "theme" : [
+    {
+      "uri" : "http://bauhaus/concepts/theme/themeSeriePrincipaleTest",
+      "label" : [
+        {
+          "contenu" : "Libelle Theme fr",
+          "langue" : "fr"
+        },
+        {
+          "contenu" : "Label Theme en",
+          "langue" : "en"
+        }
+      ]
+    }
+  ],
   "resume": [
     {"langue": "fr", "contenu": "Résumé de la série test"},
     {"langue": "en", "contenu": "Test series abstract"}

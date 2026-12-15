@@ -59,7 +59,6 @@ public record DatasetByIdDTO(
         String numSeries,
         String creators,
         String operationStat,
-        String names,
         String wasDerivedFromS,
         String relations,
         String keywordLg1,

@@ -1,10 +1,10 @@
 package fr.insee.rmes.magmafusion.services;
 
-import fr.insee.rmes.magmafusion.model.Concept;
-import fr.insee.rmes.magmafusion.model.ConceptForList;
-import fr.insee.rmes.magmafusion.model.LocalisedContenu;
-import fr.insee.rmes.magmafusion.model.NearbyConcept;
+import fr.insee.rmes.magmafusion.api.requestprocessor.RequestProcessor;
+import fr.insee.rmes.magmafusion.model.*;
+import fr.insee.rmes.magmafusion.queries.parameters.ConceptsRequestParametizer;
 import fr.insee.rmes.magmafusion.utils.ConceptDTO;
+import fr.insee.rmes.magmafusion.utils.ThemeDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -23,13 +23,16 @@ public class ConceptServiceImpl implements ConceptService{
 
     private final String lg1;
     private final String lg2;
+    private final RequestProcessor requestProcessor;
 
     public ConceptServiceImpl(
             @Value("${fr.insee.rmes.magmafusion.lg1}") String lg1,
-            @Value("${fr.insee.rmes.magmafusion.lg2}") String lg2
+            @Value("${fr.insee.rmes.magmafusion.lg2}") String lg2,
+            RequestProcessor requestProcessor
     ) {
         this.lg1 = lg1;
         this.lg2 = lg2;
+        this.requestProcessor = requestProcessor;
     }
 
     public Concept convertConceptDTOToConcept(ConceptDTO conceptDTO) {
@@ -140,5 +143,35 @@ public class ConceptServiceImpl implements ConceptService{
             }
 
         }
+
+    @Override
+    public List<Theme> getThemes(List<String> urisThemesDTO) {
+        List<Theme> themes = new ArrayList<>();
+        for (String uriConcept : urisThemesDTO) {
+            try {
+                Theme themeLabel = new Theme();
+                themeLabel.setUri(uriConcept);
+                ThemeDTO themeDTO = this.requestProcessor.queryToFindThemes()
+                        .with(ConceptsRequestParametizer.ofUri(uriConcept))
+                        .executeQuery()
+                        .singleResult(ThemeDTO.class)
+                        .result();
+                if (themeDTO != null) {
+                    List<LocalisedContenu> themeTitles = buildLocalisedLabels(
+                            themeDTO.labelThemeLg1(),
+                            themeDTO.labelThemeLg2(),
+                            lg1, lg2
+                    );
+                    themeLabel.setLabel(themeTitles);
+                    themeLabel.setUri(themeDTO.uri());
+                    themes.add(themeLabel);
+                }
+            } catch (Exception e) {
+                log.error("Failed to fetch themes for URI: {}. Error: {}", uriConcept, e.getMessage(), e);
+            }
+        }
+        return themes;
+    }
+
 
 }

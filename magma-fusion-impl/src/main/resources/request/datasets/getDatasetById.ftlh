@@ -43,6 +43,7 @@ FROM <${ADMS_GRAPH}>
 FROM <${STRUCTURES_GRAPH}>
 FROM <${ONTOLOGIES_GRAPH}>
 WHERE {
+    BIND('${BASE_URI}' AS ?baseUri)
     ?dataset a dcat:Dataset ;
              dcterms:identifier "${id}" ;
              dcterms:identifier ?id ;
@@ -156,7 +157,8 @@ OPTIONAL {
 
     OPTIONAL {
         ?dataset dcterms:accrualPeriodicity ?uriAccrualPeriodicity .
-        ?uriAccrualPeriodicity rdf:type <http://id.insee.fr/codes/concept/Frequence> .
+        BIND(IRI(CONCAT(STR(?baseUri), '/codes/concept/Frequence')) AS ?typeFrequence)
+        ?uriAccrualPeriodicity rdf:type ?typeFrequence .
         OPTIONAL {?uriAccrualPeriodicity skos:notation ?idAccrualPeriodicity }
         OPTIONAL {?uriAccrualPeriodicity skos:prefLabel ?labelAccrualPeriodicityLg1  . FILTER(LANG(?labelAccrualPeriodicityLg1)='${LG1}')}
         OPTIONAL {?uriAccrualPeriodicity skos:prefLabel ?labelAccrualPeriodicityLg2  . FILTER(LANG(?labelAccrualPeriodicityLg2)='${LG2}')}

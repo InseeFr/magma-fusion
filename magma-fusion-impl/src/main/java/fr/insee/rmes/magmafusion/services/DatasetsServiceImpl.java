@@ -2,6 +2,7 @@ package fr.insee.rmes.magmafusion.services;
 
 import fr.insee.rmes.magmafusion.api.requestprocessor.RequestProcessor;
 import fr.insee.rmes.magmafusion.model.*;
+import fr.insee.rmes.magmafusion.queries.parameters.ConceptsRequestParametizer;
 import fr.insee.rmes.magmafusion.queries.parameters.DatasetsRequestParametizer;
 import fr.insee.rmes.magmafusion.utils.*;
 import lombok.extern.slf4j.Slf4j;
@@ -21,15 +22,18 @@ public class DatasetsServiceImpl implements DatasetsService {
     private final String lg1;
     private final String lg2;
     private final RequestProcessor requestProcessor;
+    private final ConceptService conceptService;
 
     public DatasetsServiceImpl(
             @Value("${fr.insee.rmes.magmafusion.lg1}") String lg1,
             @Value("${fr.insee.rmes.magmafusion.lg2}") String lg2,
-            RequestProcessor requestProcessor
+            RequestProcessor requestProcessor,
+            ConceptService conceptService
     ) {
         this.lg1 = lg1;
         this.lg2 = lg2;
         this.requestProcessor = requestProcessor;
+        this.conceptService = conceptService;
     }
 
 
@@ -187,7 +191,7 @@ public class DatasetsServiceImpl implements DatasetsService {
 
         if (StringUtils.hasText(dto.themes())) {
             List<String> urisThemes = List.of(dto.themes().split(","));
-            List<Theme> themesList = getThemes(urisThemes);
+            List<Theme> themesList = conceptService.getThemes(urisThemes);
             dataSet.setTheme(themesList);
         }
 
@@ -252,13 +256,6 @@ public class DatasetsServiceImpl implements DatasetsService {
             List<String> urisoperationStat = List.of(dto.operationStat().split(","));
             List<IdUriLabel> aEteGenereParList = getAEteGenerePar(urisoperationStat);
             dataSet.setaEteGenerePar(aEteGenereParList);
-        }
-
-        if (StringUtils.hasText(dto.names())) {
-            dataSet.setTheme(Arrays.stream(dto.names().split(","))
-                    .filter(s -> !s.isBlank())
-                    .map(uri -> new Theme().uri(uri))
-                    .toList());
         }
 
         if (StringUtils.hasText(dto.relations())) {
@@ -379,34 +376,6 @@ public class DatasetsServiceImpl implements DatasetsService {
             }
         }
         return statisticalUnits;
-    }
-
-    protected List<Theme> getThemes(List<String> urisThemes) {
-        List<Theme> themes = new ArrayList<>();
-        for (String uri : urisThemes) {
-            try {
-                Theme themeLabel = new Theme();
-                themeLabel.setUri(uri);
-                ThemeDTO themeDTO = this.requestProcessor.queryToFindThemes()
-                        .with(DatasetsRequestParametizer.ofUri(uri))
-                        .executeQuery()
-                        .singleResult(ThemeDTO.class)
-                        .result();
-                if (themeDTO != null) {
-                    List<LocalisedContenu> themeTitles = buildLocalisedLabels(
-                            themeDTO.labelThemeLg1(),
-                            themeDTO.labelThemeLg2(),
-                            lg1, lg2
-                    );
-                    themeLabel.setLabel(themeTitles);
-                    themeLabel.setUri(themeDTO.uri());
-                    themes.add(themeLabel);
-                }
-            } catch (Exception e){
-                log.error("Failed to fetch themes for URI: {}. Error: {}", uri, e.getMessage(), e);
-            }
-        }
-        return themes;
     }
 
     protected List<IdUriLabel> getAEteGenerePar(List<String> urisoperationStat) {

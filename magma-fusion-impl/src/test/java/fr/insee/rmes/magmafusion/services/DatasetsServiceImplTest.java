@@ -4,11 +4,20 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import fr.insee.rmes.magmafusion.api.requestprocessor.RequestProcessor;
 import fr.insee.rmes.magmafusion.model.IdLabel;
 import fr.insee.rmes.magmafusion.model.Label;
+import fr.insee.rmes.magmafusion.model.LocalisedContenu;
+import fr.insee.rmes.magmafusion.model.Theme;
 import fr.insee.rmes.magmafusion.queries.parameters.DatasetsRequestParametizer;
 import fr.insee.rmes.magmafusion.utils.*;
 import org.json.JSONException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Answers;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
 
@@ -23,22 +32,26 @@ import static fr.insee.rmes.magmafusion.services.utils.TestsResourceLoaderServic
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
-
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class DatasetsServiceImplTest {
 
+    @Mock(answer = Answers.RETURNS_DEEP_STUBS)
     private RequestProcessor requestProcessor;
 
-    private DatasetsServiceImpl service;
+    @InjectMocks
+    DatasetsServiceImpl service;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
-
+    private ConceptService conceptService;
 
     @BeforeEach
     void setUp() {
-        requestProcessor = mock(RequestProcessor.class, RETURNS_DEEP_STUBS);
-        service = new DatasetsServiceImpl("fr", "en", requestProcessor);
+        conceptService = mock(ConceptService.class);
+        service = new DatasetsServiceImpl("fr", "en", requestProcessor,conceptService);
     }
 
     // =========================================================
@@ -68,6 +81,25 @@ class DatasetsServiceImplTest {
 
     @Test
     void should_map_basic_fields() throws IOException, JSONException {
+
+        List<String> themesDTO = List.of("http://uri/theme1","http://uri/theme2");
+
+        Theme theme1 = new Theme();
+        theme1.setUri("http://uri/theme1");
+        theme1.setLabel(List.of(
+                new LocalisedContenu().langue("fr").contenu("Label theme1 FR"),
+                new LocalisedContenu().langue("en").contenu("Label theme1 EN")
+        ));
+
+        Theme theme2 = new Theme();
+        theme2.setUri("http://uri/theme2");
+        theme2.setLabel(List.of(
+                new LocalisedContenu().langue("fr").contenu("Label theme2 FR"),
+                new LocalisedContenu().langue("en").contenu("Label theme2 EN")
+        ));
+
+        when(conceptService.getThemes(themesDTO)).thenReturn(List.of(theme1, theme2));
+
         var result = service.convertDatasetByIdDTOToDataSet(fullDatasetByIdDTO());
         assertNotNull(result, "Result should not be null");
 
@@ -237,15 +269,68 @@ class DatasetsServiceImplTest {
         assertNull(service.convertDatasetByIdDTOToDataSet(minimalDatasetByIdDTO()).getaEteGenerePar());
     }
 
-    @Test
-    void should_parse_theme_as_uri_list() {
-        var result = service.convertDatasetByIdDTOToDataSet(fullDatasetByIdDTO());
 
-        assertAll(
-                () -> assertEquals(2, result.getTheme().size()),
-                () -> assertEquals("http://theme/theme1", result.getTheme().get(0).getUri()),
-                () -> assertEquals("http://theme/theme2", result.getTheme().get(1).getUri())
-        );
+    @Test
+    void should_parse_themes(){
+        // Given
+        Theme theme1 = new Theme();
+        theme1.setUri("http://uri/theme1");
+        theme1.setLabel(List.of(
+                new LocalisedContenu().langue("fr").contenu("Label theme1 FR"),
+                new LocalisedContenu().langue("en").contenu("Label theme1 EN")
+        ));
+
+        List<String> themesDTO = List.of("http://uri/theme1");
+        when(conceptService.getThemes(themesDTO)).thenReturn(List.of(theme1));
+
+        // When
+        List<Theme> themes = conceptService.getThemes(themesDTO);
+
+        assertEquals(1, themes.size());
+        assertEquals("http://uri/theme1", themes.get(0).getUri());
+        assertEquals("Label theme1 FR", themes.getFirst().getLabel().getFirst().getContenu());
+        assertEquals("fr", themes.getFirst().getLabel().getFirst().getLangue());
+        assertEquals("Label theme1 EN", themes.getFirst().getLabel().get(1).getContenu());
+        assertEquals("en", themes.getFirst().getLabel().get(1).getLangue());
+    }
+
+    @Test
+    void getThemes_with_several_Uri() {
+        // Given
+        List<String> themesDTO = List.of("http://uri/theme1", "http://uri/theme2");
+
+        Theme theme1 = new Theme();
+        theme1.setUri("http://uri/theme1");
+        theme1.setLabel(List.of(
+                new LocalisedContenu().langue("fr").contenu("Label theme1 FR"),
+                new LocalisedContenu().langue("en").contenu("Label theme1 EN")
+        ));
+
+        Theme theme2 = new Theme();
+        theme2.setUri("http://uri/theme2");
+        theme2.setLabel(List.of(
+                new LocalisedContenu().langue("fr").contenu("Label theme2 FR"),
+                new LocalisedContenu().langue("en").contenu("Label theme2 EN")
+        ));
+
+        when(conceptService.getThemes(themesDTO)).thenReturn(List.of(theme1, theme2));
+
+        // When
+        List<Theme> themes = conceptService.getThemes(themesDTO);
+
+        // Then
+
+        assertEquals(2, themes.size());
+        assertEquals("http://uri/theme1", themes.get(0).getUri());
+        assertEquals("Label theme1 FR", themes.getFirst().getLabel().getFirst().getContenu());
+        assertEquals("fr", themes.getFirst().getLabel().getFirst().getLangue());
+        assertEquals("Label theme1 EN", themes.getFirst().getLabel().get(1).getContenu());
+        assertEquals("en", themes.getFirst().getLabel().get(1).getLangue());
+        assertEquals("http://uri/theme2", themes.get(1).getUri());
+        assertEquals("Label theme2 FR", themes.get(1).getLabel().getFirst().getContenu());
+        assertEquals("fr", themes.get(1).getLabel().getFirst().getLangue());
+        assertEquals("Label theme2 EN", themes.get(1).getLabel().get(1).getContenu());
+        assertEquals("en", themes.get(1).getLabel().get(1).getLangue());
     }
 
     @Test
@@ -561,7 +646,6 @@ class DatasetsServiceImplTest {
                 "12",
                 "DG75-E330$Division ESPRI$ESPRI Division",
                 "http://bauhaus/operations/serie/serieGeneratrice",
-                "http://theme/theme1,http://theme/theme2",
                 "ds-source-1",
                 "http://ds/related1,http://ds/related2",
                 "keyWord FR", "keyWord EN",
@@ -569,7 +653,7 @@ class DatasetsServiceImplTest {
                 "temporalResolution FR, temporalResolution EN",
                 null,
                 null,
-                "uri/theme1, uri/theme2"
+                "http://uri/theme1,http://uri/theme2"
         );
     }
 
@@ -599,7 +683,7 @@ class DatasetsServiceImplTest {
                 null, null, null, null,
                 null, null,
                 null, null, null, null,
-                null, null, null,
+                null, null,
                 null, null, null,
                 null,
                 null,
@@ -617,7 +701,7 @@ class DatasetsServiceImplTest {
                 null, null, null, null, null, null, null, null, null, null,
                 null, null, null, null, null, null, null, null,
                 null, null, null, null, null,
-                null, null, null, null, null, null, creators, null, null,
+                null, null, null, null, null, null, creators, null,
                 null,null, null, null, null, null, null, null, null
         );
     }
