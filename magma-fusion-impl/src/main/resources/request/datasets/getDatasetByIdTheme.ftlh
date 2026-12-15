@@ -1,4 +1,4 @@
-SELECT DISTINCT ?uri ?labelThemeLg1 ?labelThemeLg2 ?themeTaxonomy
+SELECT DISTINCT ?uri ?labelThemeLg1 ?labelThemeLg2
 FROM <${DATASETS_GRAPH}>
 FROM <${CONCEPTS_GRAPH}>
 WHERE {
@@ -9,8 +9,5 @@ WHERE {
     	<${uri}> skos:prefLabel ?labelThemeLg2 .
         FILTER (lang(?labelThemeLg2) = '${LG2}')
     }
-	OPTIONAL{
-		<${uri}> skos:inScheme ?themeDetail .
-		?themeDetail skos:notation ?themeTaxonomy
-    }
+
 }
