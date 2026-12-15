@@ -6892,9 +6892,21 @@ components:
               - contenu: 'Innovative skills survey'
                 langue: 'en'
         seriesSuivantes:
-          -
+          - id: 's1011'
+            uri: 'http://bauhaus/operations/serie/s1011'
+            label:
+              - contenu: 'Enquête sur les échanges internationaux intragroupe'
+                langue: 'fr'
+              - contenu: 'Survey of intra-group international trade'
+                langue: 'en'
         seriesLiees:
-          -
+          - id: 's1012'
+            uri: 'http://bauhaus/operations/serie/s1012'
+            label:
+              - contenu: 'Enquête moyens et modes de gestion de l''immatériel'
+                langue: 'fr'
+              - contenu: 'Means and methods of managing intangible assets'
+                langue: 'en'
         operations:
           - id: 's1477'
             uri: 'http://bauhaus/operations/operation/s1477'
@@ -6910,7 +6922,13 @@ components:
                 langue: 'en'
             millesime: '2018'
         indicateurs:
-          -
+          - id: 'p1631'
+            uri: 'http://bauhaus/operations/produits/indicateur/p1631'
+            label:
+              - contenu: 'Créations d''entreprises'
+                langue: 'fr'
+              - contenu: 'Business start-ups'
+                langue: 'en'
         dateMiseAJour: '2025-04-03'
         proprietaires:
           - id: 'DG75-E430'
@@ -6973,13 +6991,13 @@ components:
             langue: 'en'
         millesime: '2024'
         serie:
-          - id: 's1001'
-            uri: 'http://bauhaus/operations/serie/s1001'
+            id: 's1001'
             label:
               - contenu: 'Enquête innovation'
                 langue: 'fr'
               - contenu: 'Innovation survey'
                 langue: 'en'
+            uri: 'http://bauhaus/operations/serie/s1001'
         rapportQualite:
           - id: '2203'
             uri: 'http://bauhaus/qualite/rapport/2203'
