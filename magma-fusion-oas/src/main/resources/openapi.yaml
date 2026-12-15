@@ -9193,8 +9193,6 @@ components:
           type: array
           items:
             $ref: './langue-contenu.schema.json'
-        themeTaxonomy:
-          type: string
 
     LocalisedUrl:
       type: object
