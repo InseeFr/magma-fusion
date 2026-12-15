@@ -102,8 +102,17 @@ class TestOperationsQueries extends TestsIntegration {
     class GetSeries {
 
         @Test
+        @DisplayName("When getAllSeries (/operations/series end-point), returns 200")
+        void should_return_200_when_getAllSeries() {
+            restTestClient.get()
+                    .uri("/operations/series")
+                    .exchange()
+                    .expectStatus().isOk();
+        }
+
+        @Test
         @DisplayName("When getAllSeries (/operations/series end-point) without date filter, returns all series")
-        void should_return_all_series_when_getAllSeries_without_dateFilter() throws Exception {
+        void should_return_all_series_when_getAllSeries_without_dateFilter_without_groupeFilter() throws Exception {
             byte[] body = restTestClient.get()
                     .uri("/operations/series")
                     .exchange()
@@ -121,7 +130,7 @@ class TestOperationsQueries extends TestsIntegration {
 
         @Test
         @DisplayName("When getAllSeries (/operations/series end-point) with date 2025-01-01, returns 1 filtered serie")
-        void should_return_filtered_series_when_getAllSeries_with_date_2025_01_01() {
+        void should_return_filtered_series_when_getAllSeries_with_dateFilter_2025_01_01() {
             restTestClient.get()
                     .uri("/operations/series?dateMiseAJour={dateMiseAJour}", "2025-01-01")
                     .exchange()
@@ -134,7 +143,7 @@ class TestOperationsQueries extends TestsIntegration {
 
         @Test
         @DisplayName("When getAllSeries (/operations/series end-point) with date 2024-01-01, returns 2 filtered series")
-        void should_return_filtered_series_when_getAllSeries_with_date_2024_01_01() {
+        void should_return_filtered_series_when_getAllSeries_with_dateFilter_2024_01_01() {
             restTestClient.get()
                     .uri("/operations/series?dateMiseAJour={dateMiseAJour}", "2024-01-01")
                     .exchange()
@@ -146,13 +155,29 @@ class TestOperationsQueries extends TestsIntegration {
         }
 
         @Test
-        @DisplayName("When getAllSeries (/operations/series end-point), returns 200")
-        void should_return_200_when_getAllSeries() {
+        @DisplayName("When getAllSeries (/operations/series end-point) with groupe g1, returns 1 filtered series : idSeriePrincipaleTest")
+        void should_return_filtered_series_when_getAllSeries_with_groupeFilter_g1() {
             restTestClient.get()
-                    .uri("/operations/series")
+                    .uri("/operations/series?groupe={groupe}", "g1")
                     .exchange()
-                    .expectStatus().isOk();
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .jsonPath("$.length()").isEqualTo(1)
+                    .jsonPath("$[0].seriesId").isEqualTo("idSeriePrincipaleTest");
         }
+
+        @Test
+        @DisplayName("When getAllSeries (/operations/series end-point) with groupe g2, returns the same series as for group g1 : idSeriePrincipaleTest")
+        void should_return_filtered_series_when_getAllSeries_with_groupeFilter_g2() {
+            restTestClient.get()
+                    .uri("/operations/series?groupe={groupe}", "g2")
+                    .exchange()
+                    .expectStatus().isOk()
+                    .expectBody()
+                    .jsonPath("$.length()").isEqualTo(1)
+                    .jsonPath("$[0].seriesId").isEqualTo("idSeriePrincipaleTest");
+        }
+
     }
 
     @Nested

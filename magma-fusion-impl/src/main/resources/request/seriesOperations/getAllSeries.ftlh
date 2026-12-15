@@ -1,6 +1,7 @@
 SELECT ?uri ?seriesId ?seriesLabelLg1 ?seriesLabelLg2 ?seriesAltLabelLg1 ?seriesAltLabelLg2
     ?type ?typeID ?typeLabelLg1 ?typeLabelLg2
     (GROUP_CONCAT(DISTINCT STR(?theme); separator=",") AS ?themes)
+    (GROUP_CONCAT(DISTINCT STR(?seriesMemberOf); separator=",") AS ?seriesMemberOf)
 
 WHERE {
 	BIND('${LG1}' AS ?lg1)
@@ -34,6 +35,15 @@ WHERE {
 	<#if type != "">
       FILTER (?typeID= '${type}')
     </#if>
+
+	#Filtre sur le groupe d'appartenance
+    <#if groupe != "">
+        ?seriesMemberOf rdfs:member ?uri ;
+        dcterms:identifier "${groupe}" .
+    <#else>
+        OPTIONAL { ?seriesMemberOf rdfs:member ?uri . }
+    </#if>
+
 
 	#Filtre sur la date de la série ou de tout objet lié :
 	#Pour gagner en performance, ne calculer la date que si nécessaire

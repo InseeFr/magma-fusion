@@ -2134,6 +2134,12 @@ paths:
           required: false
           schema:
             type: string
+        - name: groupe
+          in: query
+          description: 'Recherche dans les groupes'
+          required: false
+          schema:
+            type: string
       responses:
         '200':
           $ref: '#/components/responses/SeriesListe200'
