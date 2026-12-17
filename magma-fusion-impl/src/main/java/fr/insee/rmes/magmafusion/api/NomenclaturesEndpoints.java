@@ -28,7 +28,7 @@ public class NomenclaturesEndpoints implements NomenclaturesApi {
 
 
     @Override
-    public ResponseEntity<List<NomenclatureForList>> getnomenclliste(){
+    public ResponseEntity<List<NomenclatureForList>> getNomenclaturesListe(){
         List<NomenclatureForListDTO> listNomenclaturesDto = requestProcessor.queryToFindClassifications()
                 .with(new NomenclaturesRequestParametizer())
                 .executeQuery()
