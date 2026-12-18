@@ -1,0 +1,92 @@
+[
+  {
+    "seriesId": "s1001",
+    "uri": "http://id.insee.fr/operations/serie/s1001",
+    "label": [
+      {
+        "contenu": "Label FR",
+        "langue": "fr"
+      },
+      {
+        "contenu": "Label EN",
+        "langue": "en"
+      }
+    ],
+    "altLabel": [
+      {
+        "contenu": "AltLabel FR",
+        "langue": "fr"
+      },
+      {
+        "contenu": "AltLabel EN",
+        "langue": "en"
+      }
+    ]
+  },
+  {
+    "seriesId": "s1002",
+    "uri": "http://id.insee.fr/operations/serie/s1002",
+    "label": [
+      {
+        "contenu": "Enquête 2 FR",
+        "langue": "fr"
+      },
+      {
+        "contenu": "Survey 2 EN",
+        "langue": "en"
+      }
+    ],
+    "altLabel": [
+      {
+        "contenu": "AltLabel FR",
+        "langue": "fr"
+      },
+      {
+        "contenu": "AltLabel EN",
+        "langue": "en"
+      }
+    ],
+    "type": {
+      "id": "type ID s1002",
+      "uri": "http://bauhaus/codes/categorieSource/S",
+      "label": [
+        {
+          "contenu": "type FR",
+          "langue": "fr"
+        },
+        {
+          "contenu": "type EN",
+          "langue": "en"
+        }
+      ]
+    },
+    "theme": [
+      {
+        "uri": "http://bauhaus/concepts/theme/theme1s1002",
+        "label": [
+          {
+            "contenu": "Label theme1 FR",
+            "langue": "fr"
+          },
+          {
+            "contenu": "Label theme1 EN",
+            "langue": "en"
+          }
+        ]
+      },
+      {
+        "uri": "http://bauhaus/concepts/theme/theme2s1002",
+        "label": [
+          {
+            "contenu": "Label theme2 FR",
+            "langue": "fr"
+          },
+          {
+            "contenu": "Label theme2 EN",
+            "langue": "en"
+          }
+        ]
+      }
+    ]
+  }
+]

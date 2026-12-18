@@ -57,7 +57,7 @@ public class LocatingFieldsConverter {
                 StringUtils.hasText(lg2Field) ? createLangField(lg2Field, lg2) : null
         );
         if (result.isEmpty()) {
-            log.info("No valid localised label generated (lg1Field and lg2Field are empty or null))");
+            log.debug("No valid localised label generated (lg1Field and lg2Field are empty or null))");
             return null;
         }
 

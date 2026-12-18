@@ -55,7 +55,7 @@ public record RequestProcessor(QueryBuilder queryBuilder, QueryExecutor queryExe
     }
 
     public ExecutableQueryBuilder queryToFindThemes() {
-        return new ExecutableQueryBuilder(DATASET_THEMES, this, unmarshaller);
+        return new ExecutableQueryBuilder(THEMES, this, unmarshaller);
     }
 
     public ExecutableQueryBuilder queryToFindAEteGenerePar() {
