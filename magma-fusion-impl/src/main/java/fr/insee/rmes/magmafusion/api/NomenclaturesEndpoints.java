@@ -3,6 +3,7 @@ package fr.insee.rmes.magmafusion.api;
 import fr.insee.rmes.magmafusion.api.requestprocessor.RequestProcessor;
 import fr.insee.rmes.magmafusion.model.Nomenclature;
 import fr.insee.rmes.magmafusion.model.NomenclatureByCode;
+import fr.insee.rmes.magmafusion.model.NomenclatureByNiveau;
 import fr.insee.rmes.magmafusion.model.NomenclatureForList;
 import fr.insee.rmes.magmafusion.queries.parameters.NomenclaturesRequestParametizer;
 import fr.insee.rmes.magmafusion.services.NomenclatureService;
@@ -61,6 +62,15 @@ public class NomenclaturesEndpoints implements NomenclaturesApi {
         }else {
             return ResponseEntity.notFound().build();
         }
+    }
+
+    @Override
+    public ResponseEntity<NomenclatureByNiveau> getClassificationByNiveau(String nomenclature, String niveau){
+        return requestProcessor.queryToFindClassificationByNiveau()
+                .with(new NomenclaturesRequestParametizer(nomenclature, niveau))
+                .executeQuery()
+                .singleResult(NomenclatureByNiveau.class)
+                .toResponseEntity();
     }
 
     @Override

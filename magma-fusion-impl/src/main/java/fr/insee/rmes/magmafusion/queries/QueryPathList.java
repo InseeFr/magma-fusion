@@ -48,6 +48,7 @@ public class QueryPathList {
 
     public static final String NOMENCLATURE = "classifications/getClassification.ftlh";
     public static final String NOMENCLATURE_NIVEAUX = "classifications/getLevelsClassification.ftlh";
+    public static final String NOMENCLATURE_BY_NIVEAU = "classifications/getClassificationByNiveau.ftlh";
     public static final String NOMENCLATURE_BY_CODE = "classifications/getClassificationByCode.ftlh";
     public static final String NOMENCLATURES = "classifications/getListNomenclatures.ftlh";
 }

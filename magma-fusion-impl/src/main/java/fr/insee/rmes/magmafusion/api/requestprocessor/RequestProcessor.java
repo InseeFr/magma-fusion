@@ -78,6 +78,10 @@ public record RequestProcessor(QueryBuilder queryBuilder, QueryExecutor queryExe
         return new ExecutableQueryBuilder(NOMENCLATURE_NIVEAUX, this, unmarshaller);
     }
 
+    public ExecutableQueryBuilder queryToFindClassificationByNiveau() {
+        return new ExecutableQueryBuilder(NOMENCLATURE_BY_NIVEAU, this, unmarshaller);
+    }
+
     public ExecutableQueryBuilder queryToFindClassificationByCode() {
         return new ExecutableQueryBuilder(NOMENCLATURE_BY_CODE, this, unmarshaller);
     }
