@@ -18,10 +18,14 @@ WHERE {
     BIND(REPLACE( STR(?uriParent) , '(.*/)(\\w.*$)', '$2' ) AS ?idParent) .
   }
   ?uri sdmx-mm:concept ?concept .
-  ?concept skos:prefLabel ?titreLg1 ;
-           skos:prefLabel ?titreLg2 ;
-  FILTER(lang(?titreLg1) = '${LG1}')
-  FILTER(lang(?titreLg2) = '${LG2}')
+  OPTIONAL {
+    ?concept skos:prefLabel ?titreLg1 .
+    FILTER(lang(?titreLg1) = '${LG1}')
+  }
+  OPTIONAL {
+    ?concept skos:prefLabel ?titreLg2 .
+    FILTER(lang(?titreLg2) = '${LG2}')
+  }
   BIND(REPLACE( STR(?uri) , '(.*/)(\\w.*$)', '$2' ) AS ?id) .
   {
     {
