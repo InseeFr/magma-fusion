@@ -104,6 +104,26 @@ public class OperationsServiceImplTest {
     }
 
     @Test
+    void convertRubrique_shouldKeepAvailableTitleWhenEnglishTranslationIsMissing() {
+        // Given
+        RapportQualiteDTO dto = createBasicDTO();
+        RubriqueDTO rubriqueDTO = createRubriqueDTO("rubrique-fr-only", "DATE")
+                .withValeurSimple("2024-01-15")
+                .withTitreLg1("Date de publication")
+                .withTitreLg2(null);
+        dto = dto.withRubriqueDTOList(List.of(rubriqueDTO));
+
+        // When
+        RapportQualite result = service.convertDTOToRapportQualite(dto);
+
+        // Then
+        Rubrique rubrique = result.getRubriques().getFirst();
+        assertThat(rubrique.getTitre()).hasSize(1);
+        assertThat(rubrique.getTitre().getFirst().getLangue()).isEqualTo("fr");
+        assertThat(rubrique.getTitre().getFirst().getContenu()).isEqualTo("Date de publication");
+    }
+
+    @Test
     void convertRubrique_shouldConvertTextType() {
         // Given
         RapportQualiteDTO dto = createBasicDTO();
